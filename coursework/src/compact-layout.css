@@ -1,0 +1,155 @@
+/* Compact executive overview. Preserve legible figures and desktop chart pairs. */
+.executive-app .sidebar { width:180px; padding:22px 14px 14px; }
+.executive-app .workspace { margin-left:180px; }
+.executive-app .brand img { max-width:150px; max-height:52px; }
+.executive-app .brand-description { font-size:8px; margin:9px 0 24px 3px; }
+.executive-app .nav-label { margin-bottom:8px; }
+.executive-app .nav-item { font-size:11px; padding:11px 10px; gap:8px; }
+.executive-app .executive-nav-group { padding:17px 10px 6px; }
+.executive-app .sidebar-bottom { padding-top:20px; }
+.executive-app .sidebar-insight { padding:13px 10px; }
+.executive-app .sidebar-insight p { font-size:12px; }
+.executive-app .sidebar-insight>span:last-child { font-size:10px; margin-top:6px; }
+.executive-app .topbar { height:40px; padding:0 22px; }
+.executive-app main { padding:14px 22px 16px; max-width:1680px; }
+.executive-toolbar { display:grid; grid-template-columns:minmax(190px,1fr) auto auto; align-items:center; gap:14px; margin-bottom:12px; }
+.executive-app .page-heading { margin:0; min-width:0; }
+.executive-app .page-heading h1 { font-size:24px; line-height:1.3; }
+.executive-app .page-heading .eyebrow,.executive-app .page-description { display:none; }
+.executive-app .filter-row { margin:0; }
+.executive-app .filters { gap:7px; }
+.executive-app .select-control { padding:8px 9px; font-size:11px; }
+.executive-app .snapshot-label { display:none; }
+.executive-app .export-button { padding:9px 10px; font-size:10px; }
+.executive-app .executive-headline { margin-bottom:10px; padding:10px 13px; gap:10px; }
+.executive-app .executive-headline strong { font-size:14px; }
+.executive-app .executive-headline div>span { font-size:10px; line-height:1.5; margin-top:3px; }
+.executive-app .attention-icon { width:28px; height:28px; }
+.executive-app .executive-health-badge { font-size:9px; padding:6px 8px; }
+
+.executive-app .executive-metrics { grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.executive-app .executive-metrics .metric-card { padding:10px 11px 9px; border-radius:8px; }
+.executive-app .executive-metrics .metric-card.tone-red,
+.executive-app .executive-metrics .metric-card.tone-green,
+.executive-app .executive-metrics .metric-card.tone-amber { padding-top:8px; }
+.executive-app .executive-metrics .metric-top { font-size:10px; line-height:1.3; gap:5px; min-height:20px; }
+.executive-app .executive-metrics .metric-icon { width:20px; height:20px; border-radius:5px; }
+.executive-app .executive-metrics .metric-icon svg { width:13px; height:13px; }
+.executive-app .executive-metrics .metric-value { font-size:24px; line-height:1.2; margin:4px 0; letter-spacing:-.6px; }
+.executive-app .executive-metrics .metric-value.is-money { font-size:21px; }
+.executive-app .executive-metrics .metric-bottom { font-size:9px; line-height:1.3; min-height:12px; }
+
+.executive-app .performance-gauge-grid { gap:10px; margin-bottom:10px; }
+.executive-app .performance-gauge { padding:12px 14px 10px; border-radius:8px; }
+.executive-app .gauge-heading h2 { font-size:13px; }
+.executive-app .gauge-heading p { font-size:9px; margin-top:3px; }
+.executive-app .gauge-status { font-size:9px; padding:4px 6px; }
+.executive-app .gauge-body { grid-template-columns:minmax(122px,.8fr) minmax(135px,1fr); gap:10px; margin-top:6px; }
+.executive-app .gauge-body>svg { max-width:200px; justify-self:center; }
+.executive-app .gauge-value { font-size:48px; }
+.executive-app .gauge-target-label { font-size:15px; }
+.executive-app .gauge-scale { font-size:14px; }
+.executive-app .gauge-readout { margin:0; }
+.executive-app .gauge-comparison { justify-content:flex-start; font-size:10px; line-height:1.4; }
+.executive-app .gauge-actual-target { flex-direction:row; justify-content:space-between; gap:10px; margin-top:9px; }
+.executive-app .gauge-actual-target>div { gap:4px; }
+.executive-app .gauge-actual-target span { font-size:9px; }
+.executive-app .gauge-actual-target strong { font-size:18px; white-space:nowrap; }
+.executive-app .gauge-shortfall { justify-content:flex-start; font-size:10px; padding-top:7px; margin-top:8px; }
+
+.executive-app .monthly-trends { padding:13px 15px 10px; margin-bottom:12px; border-radius:8px; }
+.executive-app .monthly-trend-heading { margin-bottom:10px; gap:10px; }
+.executive-app .monthly-trend-heading h2 { font-size:13px; }
+.executive-app .monthly-trend-heading p { margin-top:3px; font-size:10px; }
+.executive-app .trend-view-switch { padding:3px; }
+.executive-app .trend-view-switch button { padding:5px 8px; font-size:10px; }
+.executive-app .monthly-trend-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.executive-app .monthly-trend+.monthly-trend { border-top:0; border-left:1px solid var(--line); padding-top:0; padding-left:16px; }
+.executive-app .trend-title h3 { font-size:11px; }
+.executive-app .trend-direction { padding:3px 5px; font-size:10px; }
+.executive-app .trend-current { margin-top:5px; gap:9px; }
+.executive-app .trend-current>strong { font-size:23px; line-height:1.2; }
+.executive-app .trend-change { font-size:10px; }
+.executive-app .trend-unit { font-size:9px; margin:3px 0 2px; }
+.executive-app .monthly-chart { aspect-ratio:360/144; max-width:440px; margin:0 auto; }
+.executive-app .trend-axis { font-size:14px; }
+.executive-app .trend-detail { min-height:30px; padding-top:6px; gap:3px; font-size:10px; line-height:1.4; }
+.executive-app .monthly-trend-note { margin-top:8px; font-size:9px; }
+.executive-app .stream-summary-panel { padding:14px 16px 12px; margin-bottom:12px; }
+.executive-app .panel-heading { margin-bottom:12px; }
+.executive-app .stream-summary-panel .recovery-streams { gap:16px; }
+.executive-app .stream-summary-panel .recovery-stream>div { flex-direction:row; align-items:center; }
+.executive-app .panel-footnote { margin-top:10px; }
+.executive-app .executive-attention { padding:14px 16px; }
+.executive-app .executive-attention-grid { margin-top:10px; }
+.executive-app .executive-footnote { margin-top:10px; }
+.executive-app .page-footer { margin-top:12px; }
+
+@media(min-width:1280px) {
+  .executive-app .trend-axis { font-size:11px; }
+}
+@media(max-width:1100px) {
+  .executive-toolbar { grid-template-columns:1fr auto; gap:9px 12px; }
+  .executive-app .filter-row { grid-column:1/-1; grid-row:2; }
+  .executive-app .export-button { grid-column:2; grid-row:1; }
+  .executive-app .executive-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .executive-app .gauge-actual-target { flex-direction:column; gap:7px; }
+  .executive-app .gauge-actual-target strong { font-size:17px; }
+  .executive-app .gauge-comparison,.executive-app .gauge-shortfall { font-size:9px; }
+  .executive-app .gauge-body>svg { max-width:160px; }
+  .executive-app .monthly-trend-note { display:none; }
+}
+@media(max-width:740px) {
+  .executive-app .sidebar { width:210px; transform:translateX(-100%); }
+  .executive-app .sidebar.is-open { transform:translateX(0); }
+  .executive-app .workspace { margin-left:0; }
+  .executive-app .topbar { padding:0 16px; }
+  .executive-app main { padding:12px 16px; }
+}
+@media(max-width:680px) {
+  .executive-app .performance-gauge-grid { grid-template-columns:1fr; }
+  .executive-app .gauge-actual-target { flex-direction:row; }
+  .executive-app .gauge-body { grid-template-columns:minmax(130px,.8fr) minmax(140px,1fr); }
+  .executive-app .monthly-trend-grid { grid-template-columns:1fr; gap:16px; }
+  .executive-app .monthly-trend+.monthly-trend { border-left:0; border-top:1px solid var(--line); padding-left:0; padding-top:16px; }
+  .executive-app .trend-axis { font-size:14px; }
+  .executive-app .monthly-chart { max-width:480px; }
+  .executive-app .executive-headline { flex-wrap:wrap; }
+  .executive-app .executive-health-badge { margin:0 0 0 38px; }
+  .executive-app .executive-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .executive-app .page-heading h1 { font-size:22px; }
+  .executive-app .gauge-comparison,.executive-app .gauge-shortfall { font-size:10px; }
+}
+@media(max-width:400px) {
+  .executive-app .gauge-body { grid-template-columns:120px minmax(0,1fr); gap:8px; }
+  .executive-app .gauge-actual-target { flex-direction:column; }
+  .executive-app .gauge-actual-target strong { font-size:17px; }
+  .executive-app .gauge-value { font-size:50px; }
+  .executive-app .filters { gap:6px; }
+  .executive-app .select-control { padding:7px; font-size:10px; }
+}
+
+/* Keep the core overview close to one screen on smaller desktop windows. */
+@media(min-width:681px) {
+  .executive-app .topbar { height:32px; }
+  .executive-app main { padding-top:10px; }
+  .executive-toolbar { margin-bottom:8px; }
+  .executive-app .executive-headline { padding-top:8px; padding-bottom:8px; }
+  .executive-app .executive-headline strong { line-height:1.2; }
+  .executive-app .executive-headline div>span { line-height:1.3; margin-top:2px; }
+  .executive-app .trend-detail { flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:3px 8px; min-height:22px; font-size:9px; }
+  .executive-app .trend-detail>span { flex-shrink:0; }
+}
+@media(min-width:681px) and (max-width:1100px) {
+  .executive-app .executive-metrics .metric-card { padding:8px 10px 7px; }
+  .executive-app .executive-metrics .metric-card.tone-red,
+  .executive-app .executive-metrics .metric-card.tone-green,
+  .executive-app .executive-metrics .metric-card.tone-amber { padding-top:6px; }
+  .executive-app .executive-metrics .metric-top { min-height:16px; }
+  .executive-app .executive-metrics .metric-icon { width:16px; height:16px; }
+  .executive-app .executive-metrics .metric-value { font-size:22px; }
+  .executive-app .gauge-comparison { display:none; }
+  .executive-app .gauge-actual-target { margin-top:0; gap:5px; }
+  .executive-app .gauge-shortfall { padding-top:5px; margin-top:6px; }
+  .executive-app .select-control { padding-top:6px; padding-bottom:6px; }
+}

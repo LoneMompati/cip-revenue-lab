@@ -10,6 +10,8 @@ export function commercialRegister(matched) {
     ['USD','EUR'].includes(r.evidence.currency) && r.evidence.read>0 &&
     !['SHP008851','SHP003456'].includes(r.id))
     .sort((a,b)=>Number(b.evidence.currency==='USD')-Number(a.evidence.currency==='USD') || a.id.localeCompare(b.id,'en'));
+  // Order eligible USD invoices first, then EUR. The first 2,400 make up the
+  // chosen 40% teaching scenario. This is not a measured fraud rate.
   const cohort = eligible.slice(0,2400);
   const group = new Set([...featured,...cohort.filter(r=>r.commodity==='Food' && r.evidence.currency==='USD' &&
     !featured.includes(r.id) && r.evidence.read>=90000).slice(0,10).map(r=>r.id)]);
@@ -20,8 +22,13 @@ export function commercialRegister(matched) {
     if (!positions.has(r.id)) return baseCase(r);
     const i=positions.get(r.id), seed=Number(r.id.slice(3)), e=r.evidence;
     const eur=e.currency==='EUR';
+    // The featured shipments use 8 and 940 lots. For the rest, the ID sets
+    // a repeatable value gap and we round up to whole lots. No invoice image
+    // supplies these quantities. Only the price input comes from its total.
     const lots=r.id===featured[0]?8:r.id===featured[1]?940:
       Math.ceil((r.declared+((group.has(r.id)||seed%10===0)?10000000+seed%8000*1000:500000+seed%1700*1000))/(e.read*(eur?1.2:1)));
+    // Multiply in source cents, convert the whole EUR amount once, then
+    // subtract duty already paid. The price difference itself is not tax.
     const total=lots*e.read;
     const converted=eur?Math.round(total*120/100):total;
     const original=duty(r.declared), potential=duty(converted)-original;

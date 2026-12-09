@@ -1,0 +1,2 @@
+coursework/data/coursework/**/*.csv text eol=lf
+coursework/data/coursework/*.csv text eol=lf

@@ -15,6 +15,9 @@ import './style.css';
 import {commercialRegister,account} from './commercial.js';
 import AccountPanel from './AccountPanel.jsx';
 
+// The public register starts here. Vite includes the prepared JSON in the build.
+// The browser indexes invoice numbers once, matches shipments and creates opening
+// balances. The separate seven examples never enter the 6,000-row totals.
 const index=indexInvoices(shipments,references);
 const batchRecords=commercialRegister(shipments.map(shipment=>matchDeclaration(shipment,index)));
 const originalCases=new Map(shipments.map(shipment=>[shipment.id,baseCase(shipment)]));
@@ -110,6 +113,8 @@ function RecoveryView({matching,executive,measure,focused}){
   },[records]);
   const events=useSyncExternalStore(subscribe,getEvents);
   const [queue,setQueue]=useState('all'),[minimum,setMinimum]=useState(''),[stage,setStage]=useState('all'),[query,setQuery]=useState(''),[sort,setSort]=useState(matching?'id':focused?'potential':'owed'),[page,setPage]=useState(0),[selected,setSelected]=useState(()=>{const id=new URLSearchParams(window.location.search).get('shipment');return !focused && !executive && !measure && !matching && originalCases.has(id)?id:null}),[sources,setSources]=useState(false);
+  // Replay only the actions saved for this scenario. The register and executive
+  // page share these rows, so a payment changes both views without another import.
   const rows=useMemo(()=>records.map(r=>{
     const log=events[eventKey(r)];
     return Array.isArray(log)?log.reduce(applyAction,r):r;

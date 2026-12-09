@@ -28,6 +28,9 @@ export function baseCase(row) {
     status: ['review','unpaid','partial','paid'][phase] };
 }
 
+// Only an assessment creates debt. A receipt reduces that debt and raises
+// cash by the same amount. Return the unchanged row for invalid actions,
+// including a second assessment or a payment above the remaining balance.
 export function applyAction(row, action) {
   if (action?.type === 'confirm_fx' && ['check','referred'].includes(row.status) && row.match?.status==='matched'
       && row.evidence?.checked && row.fx?.from===row.evidence.currency && row.fx?.to==='USD'
@@ -51,6 +54,8 @@ export function applyAction(row, action) {
   return row;
 }
 export const balance = r => r.assessed === null ? null : r.assessed - r.recovered;
+// The executive page passes the full register. The results table passes
+// the filtered rows. Both use the same arithmetic in integer cents.
 export function sumRows(rows) {
   return rows.reduce((s,r) => ({
     potential:s.potential+(r.potential??0), assessed:s.assessed+(r.assessed??0),

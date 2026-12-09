@@ -52,6 +52,9 @@ const ready = local ? navigator.locks.request(sharedKey,()=>{
   publish(current);
 }).then(()=>true,()=>false) : Promise.resolve(true);
 
+// A browser lock serialises writes across tabs of this origin. A second
+// tab reads the latest balance before accepting a receipt. Nothing is posted
+// to GitHub or sent to the browser of a different visitor.
 export async function postEvent(record,key,action) {
   if (!await ready) throw Error('The ledger could not be opened. Reload to try again.');
   function commit() {

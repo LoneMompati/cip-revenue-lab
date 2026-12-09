@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 __pycache__/
+coursework/dist/
+coursework/data/coursework/raw/
+coursework/data/coursework/preparation-issues.json

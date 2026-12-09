@@ -25,6 +25,9 @@ def rank(key):
 def cents(value):
     return int(Decimal(value.replace(",", "")) * 100)
 
+# Offline step. Check the downloaded ZIP's CSV against the known release.
+# Hashing the shipment ID gives the same sample even if file order changes
+# after the integrity check. The lab keeps just three shipment fields.
 def shipments(path):
     with zipfile.ZipFile(path) as archive:
         raw = archive.read("trade_customs_dataset.csv")
@@ -111,6 +114,8 @@ def region(field, page, padding):
 TOTAL_TOKEN = re.compile(r"(\d[\d,]*\.\d{2})\s*(USD\b|EUR\b|\$)", re.I)
 
 
+# Tesseract reads the labelled total region during preparation, not on a
+# visitor's laptop. The browser fetches the saved evidence pack on demand.
 def process_batch(task):
     batch, names, folder, output = task
     evidence, assets, ocr_jobs = {}, {}, []
@@ -167,6 +172,8 @@ def process_batch(task):
 
 def prepare(customs, folder):
     rows = shipments(customs)
+    # Reserve 48 original exercises, then allocate each remaining document
+    # at most once. The two datasets have no common commercial transaction.
     pool = sorted(rows, key=lambda r: (r["declared"],r["id"]))[:48]
     for i, ((name, amount, currency, box), row) in enumerate(zip(invoice_candidates(folder), pool, strict=True)):
         row.update(evidence=read_evidence(folder,name,box,amount,currency),

@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 2,
+  "seed": 3009,
+  "sourceAccessDate": "2026-11-24",
+  "provenance": "6,000 simulated Kaggle shipments with locally simulated CIP case and financial records. Source and scenario dates and values are distinct.",
+  "moneyUnit": "integer BWP cents",
+  "receiptAmounts": "positive cents; kind determines ledger sign",
+  "defaultCutoff": "each cohort month end",
+  "targets": {
+    "recoveryPercent": 80,
+    "reviewPercent": 80,
+    "pendingDays": 30
+  },
+  "targetBasis": "Illustrative coursework benchmarks, pending business validation",
+  "kaggle": {
+    "url": "https://www.kaggle.com/datasets/ziya07/cross-border-trade-and-customs-delay-dataset",
+    "publisher": "Ziya (ziya07)",
+    "licence": "CC0 1.0",
+    "accessed": "2026-11-24",
+    "originalCsvSha256": "276c4d04f905254dc4a40bb0779398fdc1a60c08ee3f151bd781d721d61c3271",
+    "originalRows": 10000,
+    "sampling": "First 6,000 unique shipment IDs ranked by SHA-256 of 3009:<Shipment_ID>."
+  },
+  "licence": "Kaggle shipment fields: CC0 1.0. CIP additions: locally simulated coursework data.",
+  "combinedFile": "cip-6000-shipments.csv",
+  "fieldProvenance": {
+    "source": [
+      "Shipment_ID",
+      "Origin_Country",
+      "Destination_Country",
+      "Shipment_Date",
+      "Estimated_Arrival_Date",
+      "Actual_Arrival_Date",
+      "Transport_Mode",
+      "Carrier_Name",
+      "Route_Code",
+      "Commodity_Type",
+      "Declared_Value_USD",
+      "Weight_kg",
+      "HS_Code",
+      "Document_Status",
+      "Compliance_Score",
+      "Prior_Offense_Count",
+      "Tariff_Category",
+      "Route_Risk_Index",
+      "Inspection_Type",
+      "Delay_Reason",
+      "Customs_Delay_Days",
+      "Risk_Flag"
+    ],
+    "scenario": "CIP_ columns and linked events are simulated. CIP_Cohort and CIP_Cutoff are scenario dates. Original shipment dates remain in Shipment_Date. CIP financial fields are additional-tax scenario amounts in BWP. They are independent of Declared_Value_USD."
+  },
+  "scope": "Curated adverse recovery scenario across six monthly cohorts. Not a representative sample of national trade or evidence of actual BURS performance.",
+  "dates": "Contains hypothetical future follow-up events. Each calculation includes events only through its explicit asOf cutoff.",
+  "rows": {
+    "declarations": {
+      "raw": 6001,
+      "prepared": 6000
+    },
+    "invoices": {
+      "raw": 1938,
+      "prepared": 1938
+    },
+    "warehouseEntries": {
+      "raw": 1123,
+      "prepared": 1123
+    },
+    "signals": {
+      "raw": 2718,
+      "prepared": 2718
+    },
+    "reviewEvents": {
+      "raw": 2138,
+      "prepared": 2138
+    },
+    "assessmentVersions": {
+      "raw": 197,
+      "prepared": 197
+    },
+    "ledgerPostings": {
+      "raw": 380,
+      "prepared": 379
+    },
+    "appealEvents": {
+      "raw": 66,
+      "prepared": 66
+    },
+    "releaseEvents": {
+      "raw": 1870,
+      "prepared": 1870
+    },
+    "queueRuns": {
+      "raw": 120,
+      "prepared": 120
+    },
+    "vehicleReferences": {
+      "raw": 815,
+      "prepared": 815
+    }
+  },
+  "dictionary": {
+    "declarations": "One declaration. Primary key declarationId. cohort selects submission month. eligible selects recovery population. frozenPotentialMinor is additional-tax potential fixed at selection.",
+    "invoices": "One fictional supporting invoice per eligible declaration. Amounts in foreign-currency cents. exchangeRate is BWP per foreign-currency unit. Extraction confidence is a signal, not officer review.",
+    "warehouseEntries": "One related IM7 entry per eligible non-vehicle declaration, for linked value comparison. All values are fictional and version 1.",
+    "vehicleReferences": "One fictional vehicle-class/year valuation comparison per vehicle declaration. Asking values are context for investigation, not assessed tax.",
+    "signals": "One signal kind per declaration per detection. Multiple signals do not multiply declaration counts or frozen potential.",
+    "reviewEvents": "One state event per declaration and timestamp. Only an officer validated/no_adjustment event completes review.",
+    "assessmentVersions": "One version per assessmentId/version. Each version replaces prior liability at its effective timestamp. All amounts represent additional customs assessments.",
+    "ledgerPostings": "One postingId per receipt, refund or reversal. Positive BWP cents, signed by kind. Allocated by assessmentId and declarationId.",
+    "appealEvents": "One appeal status event per assessment and timestamp. Open or stayed balances are excluded from recovery scenarios.",
+    "releaseEvents": "One release event per released declaration. No event before cutoff means right-censored at cutoff.",
+    "queueRuns": "One daily whole-cohort review-allocation queue. Times are monthly shared context, not specific to a recovery stream."
+  },
+  "model": {
+    "declarationRelations": [
+      "invoices",
+      "warehouseEntries",
+      "signals",
+      "reviewEvents",
+      "assessmentVersions",
+      "ledgerPostings",
+      "appealEvents",
+      "releaseEvents",
+      "vehicleReferences"
+    ],
+    "ledgerRelations": "ledgerPostings -> assessmentVersions by assessmentId, reduced to effective version before join",
+    "commonDimensions": [
+      "cohort month",
+      "primaryStream",
+      "asOf cutoff",
+      "commodity"
+    ],
+    "aggregation": "Review events, assessment versions, allocations, appeals and releases are reduced before combining with declaration grain."
+  },
+  "regeneration": "node scripts/export-coursework-data.mjs",
+  "expectedOctober": {
+    "potentialBwp": 369000000,
+    "netCashBwp": 29520000,
+    "currentAssessmentsBwp": 122500000,
+    "unpaidBwp": 92980000,
+    "eligibleDeclarations": 428,
+    "reviewedDeclarations": 60,
+    "reviewPercentRounded": 14,
+    "recoveryPercent": 8
+  },
+  "preparation": {
+    "duplicatesRemoved": 2,
+    "notes": "Currency whitespace trimmed. Missing invoice links remain excluded. Uncertain extractions remain flagged for officer verification."
+  }
+}

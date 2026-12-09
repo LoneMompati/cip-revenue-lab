@@ -13,6 +13,8 @@ export function indexInvoices(shipments, references) {
   return index;
 }
 
+// A reference is useful only when it identifies one document. No match or
+// several matches leave evidence empty, so the officer cannot assess a guess.
 export function matchDeclaration(declaration, index) {
   const key = referenceKey(declaration.invoiceRef);
   const candidates = index.get(key) ?? [];

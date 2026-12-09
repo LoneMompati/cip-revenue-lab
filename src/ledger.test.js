@@ -163,3 +163,35 @@ test('each executive total reconciles to its contributing declarations after a c
     }
   }
 });
+
+import {commercialRegister,account} from './commercial.js';
+test('commercial cohort preserves FATURA evidence and reconciles assessment and partial receipt',()=>{
+  const batch=commercialRegister(input.map(r=>matchDeclaration(r,index)));
+  const cases=batch.filter(r=>r.trade);
+  assert.equal(batch.length,6000);
+  assert.equal(cases.length,2400);
+  assert.equal(new Set(cases.map(r=>r.evidence.document)).size,2400);
+  assert.equal(batch.filter(r=>screeningQueue(r)==='gap').length,2400);
+  assert.equal(cases.filter(r=>r.potential>=1000000).length,247);
+  for(const r of cases){
+    assert.equal(r.match.status,'matched');
+    assert.ok(r.evidence.checked && r.potential>0);
+    assert.equal(r.trade.total,r.trade.lots*r.evidence.read);
+    assert.equal(r.converted,Math.round(r.trade.total*(r.evidence.currency==='EUR'?120:100)/100));
+    assert.equal(r.potential,Math.round(r.converted/10)-r.original);
+  }
+  const group=cases.filter(r=>r.account===account);
+  assert.equal(group.length,12);
+  assert.ok(group.every(r=>r.commodity==='Food'));
+  assert.equal(sumRows(group).potential,21829699);
+  const small=group.find(r=>r.id==='SHP004167');
+  assert.deepEqual([small.declared,small.evidence.read,small.converted,small.potential],[101505,135557,1084456,98295]);
+  const i=batch.findIndex(r=>r.id==='SHP000302'),before=sumRows(batch);
+  assert.equal(batch[i].potential,10012315);
+  batch[i]=applyAction(batch[i],{type:'assess'});
+  assert.equal(sumRows(batch).recovered,before.recovered);
+  batch[i]=applyAction(batch[i],{type:'receive',cents:2500000});
+  assert.equal(balance(batch[i]),7512315);
+  assert.deepEqual(sumRows(batch),{potential:before.potential,assessed:before.assessed+10012315,recovered:before.recovered+2500000,owed:before.owed+7512315});
+  assert.equal(applyAction(batch[i],{type:'receive',cents:7512316}),batch[i]);
+});

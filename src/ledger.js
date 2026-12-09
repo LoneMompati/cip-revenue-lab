@@ -73,6 +73,7 @@ export const queues = {
   reading: 'Check document'
 };
 export function screeningQueue(row) {
+  if(row.trade) return 'gap';
   if (row.match && row.match.status!=='matched') return 'match';
   const e = row.evidence;
   if (e?.reason === 'ambiguous_currency' || (e?.checked && e.currency !== 'USD')) return 'currency';
@@ -80,6 +81,7 @@ export function screeningQueue(row) {
   return row.potential > 0 ? 'gap' : 'no_gap';
 }
 export function screeningReason(row) {
+  if(row.trade) return 'Check that the invoice covers the same shipment, goods, quantity and currency. The printed total is the source for one lot only.';
   const e = row.evidence;
   if (row.match && row.match.status!=='matched') return 'The reference has not identified one invoice. Amount comparison and assessment are on hold.';
   if (row.converted!=null) return 'The officer confirmed the training exchange rate. The converted invoice and the declaration can now be compared in USD.';

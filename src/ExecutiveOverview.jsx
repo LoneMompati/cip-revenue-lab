@@ -1,3 +1,4 @@
+import AccountPanel from './AccountPanel.jsx';
 import React from 'react';
 import {sumRows} from './ledger.js';
 import {measures,contributingRows} from './executive.js';
@@ -14,6 +15,7 @@ export default function ExecutiveOverview({rows,format,shared}) {
         <small>{m.label}</small><strong>{format(totals[m.key])}</strong><span>{m.note}</span><b>{n.toLocaleString('en-US')} {n===1?'declaration':'declarations'} ↗</b>
       </a>;
     })}</section>
+    <AccountPanel rows={rows} format={format}/>
     <section className="exec-progress"><h2>Collection progress</h2>
       <p>{rate==null?'No additional duty assessed yet.':<><strong>{rate.toFixed(1)}%</strong> of assessed extra duty collected</>}</p>
       {rate!=null && <progress max="100" value={rate} aria-label="Share of assessed extra duty collected"/>}

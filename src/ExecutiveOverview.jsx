@@ -8,7 +8,7 @@ export default function ExecutiveOverview({rows,format,shared}) {
   const rate=totals.assessed ? totals.recovered/totals.assessed*100 : null;
   return <section aria-label="Executive overview">
     <header className="pagehead"><div><p className="overline">EXECUTIVE OVERVIEW</p><h1>Revenue recovery</h1>
-      <p>All {rows.length.toLocaleString('en-US')} shipments · USD · Coursework register</p></div></header>
+      <p>All {rows.length.toLocaleString('en-US')} shipments · Botswana pula (BWP) · Coursework register</p></div></header>
     <section className="metrics executive-cards" aria-label="Register totals">{measures.map(m=>{
       const n=contributingRows(rows,m.key).length;
       return <a key={m.key} href={'#screening/'+m.key} className={m.key} aria-label={'Open declarations for '+m.label}>

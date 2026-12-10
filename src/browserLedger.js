@@ -1,4 +1,5 @@
 import {applyAction} from './ledger.js';
+import {caseHistory,eventKey} from './history.js';
 
 const legacyKey = 'cip-open-recovery-events-v1';
 const sharedKey = 'cip-open-recovery-browser-v2';
@@ -55,13 +56,16 @@ const ready = local ? navigator.locks.request(sharedKey,()=>{
 // A browser lock serialises writes across tabs of this origin. A second
 // tab reads the latest balance before accepting a receipt. Nothing is posted
 // to GitHub or sent to the browser of a different visitor.
-export async function postEvent(record,key,action) {
+export async function postEvent(record,action) {
   if (!await ready) throw Error('The ledger could not be opened. Reload to try again.');
   function commit() {
     // Validate against the last committed record inside the lock. Two tabs
     // cannot collect the same outstanding balance by racing one another.
     const current = local ? read(local,sharedKey) : snapshot;
-    const history = Array.isArray(current[key]) ? current[key] : [];
+    // The first BWP write adopts converted USD history inside this lock.
+    // Later writes use the BWP history exclusively. Old records stay intact.
+    const key=eventKey(record);
+    const history = caseHistory(record,current);
     const row = history.reduce(applyAction,record);
     if (applyAction(row,action)===row) {
       publish(current);

@@ -1,21 +1,20 @@
-import {honeyTariff,importTax} from './tax.js';
+import {honeyTariff,importTax,toBwp,customsValueBwp,exchangeQuotes} from './tax.js';
 
-export const trainingEuroRate = Object.freeze({
-  from:'EUR', to:'USD', numerator:120, denominator:100, reference:'Training rate FX-01'
+const euroRate = Object.freeze({
+  from:'EUR', to:'BWP', numerator:10000, denominator:exchangeQuotes.EUR, reference:'Bank of Botswana · 30 October 2026'
 });
-
-export const convertAtRate = (cents, rate) => Math.round(cents * rate.numerator / rate.denominator);
 
 // First calculate the value discrepancy. Assessable tax additionally needs a
 // tariff treatment and comparable customs values. Unresolved amounts stay null.
-function compareInvoice(row, invoiceUsd) {
-  const valueGap = invoiceUsd-row.declared;
-  const invoiceTax = importTax(invoiceUsd,row.tariff);
+function compareInvoice(row, invoiceBwp) {
+  const valueGap = invoiceBwp-row.declaredBwp;
+  const valueGapUsd = row.evidence.currency==='USD' ? row.evidence.read-row.declared : null;
+  const invoiceTax = importTax(customsValueBwp(row.evidence.read,row.evidence.currency),row.tariff);
   const potential = invoiceTax ? Math.max(0,invoiceTax.total-row.declaredTax.total) : null;
   let status = 'no_gap';
   if (valueGap>0 && !invoiceTax) status='classification';
   if (potential>0) status='review';
-  return {...row,valueGap,invoiceTax,invoiceDuty:invoiceTax?.duty??null,potential,status};
+  return {...row,invoiceBwp,valueGap,valueGapUsd,invoiceTax,invoiceDuty:invoiceTax?.duty??null,potential,status};
 }
 
 export const statusText = {
@@ -26,15 +25,16 @@ export const statusText = {
 export function baseCase(row) {
   const e = row.evidence;
   const tariff = row.taxProfile===honeyTariff.key ? honeyTariff : null;
-  const declaredTax = importTax(row.declared,tariff);
-  const base = { ...row, tariff, declaredTax, original:declaredTax?.total??null, valueGap:null,
+  const declaredBwp = toBwp(row.declared,'USD');
+  const declaredTax = importTax(customsValueBwp(row.declared,'USD'),tariff);
+  const base = { ...row, tariff, declaredBwp, invoiceBwp:null, valueGapUsd:null, declaredTax, original:declaredTax?.total??null, valueGap:null,
     invoiceTax:null, invoiceDuty:null, potential:null, assessed:null, recovered:0 };
   if (!e) return { ...base, status: row.match ? 'check' : 'unlinked' };
   if (e.checked && e.currency==='EUR' && row.match?.status==='matched') {
-    return { ...base, fx:trainingEuroRate, status:'check' };
+    return { ...base, fx:euroRate, status:'check' };
   }
   if (!e.checked || e.currency !== 'USD') return { ...base, status: 'check' };
-  return compareInvoice(base,e.read);
+  return compareInvoice(base,toBwp(e.read,'USD'));
 }
 
 // Only an assessment creates debt. A receipt reduces that debt and raises
@@ -42,10 +42,10 @@ export function baseCase(row) {
 // including a second assessment or a payment above the remaining balance.
 export function applyAction(row, action) {
   if (action?.type === 'confirm_fx' && ['check','referred'].includes(row.status) && row.match?.status==='matched'
-      && row.evidence?.checked && row.fx?.from===row.evidence.currency && row.fx?.to==='USD'
+      && row.evidence?.checked && row.fx?.from===row.evidence.currency && row.fx?.to==='BWP'
       && Number.isSafeInteger(row.fx.numerator) && row.fx.numerator>0
       && Number.isSafeInteger(row.fx.denominator) && row.fx.denominator>0) {
-    const converted = convertAtRate(row.evidence.read,row.fx);
+    const converted = toBwp(row.evidence.read,row.evidence.currency);
     return compareInvoice({...row,converted},converted);
   }
   if (action?.type === 'refer' && row.status === 'check')
@@ -63,7 +63,7 @@ export function applyAction(row, action) {
 }
 export const balance = r => r.assessed === null ? null : r.assessed - r.recovered;
 // The executive page passes the full register. The results table passes
-// the filtered rows. Both use the same arithmetic in integer cents.
+// the filtered rows. Both use the same arithmetic in integer thebe.
 export function sumRows(rows) {
   return rows.reduce((s,r) => ({
     potential:s.potential+(r.potential??0), assessed:s.assessed+(r.assessed??0),
@@ -98,7 +98,7 @@ export function screeningReason(row) {
   if(row.scenario==='printed-invoice') return 'Compare both goods values, then use the customs duty and import VAT breakdown to review the tax to recover.';
   const e = row.evidence;
   if (row.match && row.match.status!=='matched') return 'The reference has not identified one invoice. Amount comparison and assessment are on hold.';
-  if (row.converted!=null) return 'The officer confirmed the training exchange rate. The converted invoice and the declaration can now be compared in USD.';
+  if (row.converted!=null) return 'The officer confirmed the October reference rate. The invoice and the declaration can now be compared in pula.';
   if (!e) return 'No supporting invoice is attached.';
   if (e.reason === 'no_total') return 'The public annotation has no final-total region for the reader. An officer needs to locate the payable amount.';
   if (e.reason === 'ambiguous_currency') return 'The total uses a dollar sign without a currency code. An officer must confirm which dollar the invoice uses.';

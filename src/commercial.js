@@ -1,4 +1,4 @@
-import {baseCase,applyAction,convertAtRate,trainingEuroRate} from './ledger.js';
+import {baseCase,applyAction} from './ledger.js';
 
 import {honeyTariff} from './tax.js';
 
@@ -23,15 +23,17 @@ export function commercialRegister(matched) {
     if (!positions.has(source.id)) return baseCase(source);
     const position=positions.get(source.id);
     const isEuro=source.evidence.currency==='EUR';
-    const invoiceUsd=isEuro ? convertAtRate(source.evidence.read,trainingEuroRate) : source.evidence.read;
-    // Only the simulated declaration is lowered. The printed invoice is read
-    // once, in its own currency. The original shipment value remains available.
-    const declared=featured.includes(source.id) ? 10000 : Math.floor(invoiceUsd/10);
+    // These pre-existing USD declaration inputs stay fixed when the valuation
+    // currency changes. The original scenario set non-featured USD documents
+    // at a tenth of the printed number and EUR documents at roughly 12%.
+    // The ledger independently values each source using the October BoB quote.
+    const scenarioBasis=isEuro ? Math.round(source.evidence.read*120/100) : source.evidence.read;
+    const declared=featured.includes(source.id) ? 10000 : Math.floor(scenarioBasis/10);
     const accountAlias=group.has(source.id) ? account : 'Account T'+String(100+Number(source.id.slice(3))%640);
     let row=baseCase({...source, scenario:'printed-invoice', sourceDeclared:source.declared,
       declared, account:accountAlias, taxProfile:group.has(source.id) ? honeyTariff.key : null});
     // This subset has a documented opening FX confirmation. The separate
-    // currency-review cases continue to require the officer to confirm FX-01.
+    // currency-review cases require the officer to confirm the October reference rate.
     if (isEuro) row=applyAction(row,{type:'confirm_fx'});
     if (!row.tariff || featured.includes(source.id) || position%5<3) return row;
     row=applyAction(row,{type:'assess'});

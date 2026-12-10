@@ -2,7 +2,7 @@
 
 A customs officer has time to open only some of the declarations arriving at a busy border. If the officer never opens a particular shipment, a large difference between its declaration and supporting documents can go unnoticed. CIP shows **which cases deserve a closer look, where reviews are delayed and how much money has actually been received**.
 
-[Open the management dashboard](https://lonemompati.github.io/cip-revenue-lab/coursework/) · [Inspect Account HV01](https://lonemompati.github.io/cip-revenue-lab/#screening/account) · [View USD executive totals](https://lonemompati.github.io/cip-revenue-lab/#executive) · [Browse the data](coursework/data/coursework/) · [Follow the code](#follow-the-code)
+[Open the management dashboard](https://lonemompati.github.io/cip-revenue-lab/coursework/) · [Inspect Account HV01](https://lonemompati.github.io/cip-revenue-lab/#screening/account) · [View register totals in BWP](https://lonemompati.github.io/cip-revenue-lab/#executive) · [Browse the data](coursework/data/coursework/) · [Follow the code](#follow-the-code)
 
 Anyone can open these pages without signing in. The project uses public data and invented coursework events. It has no connection to a customs authority, a private database or a payment system. All amounts and targets illustrate how the application works.
 
@@ -23,30 +23,31 @@ For the invoice demonstration, open [the tax calculator](src/tax.js) and the [li
 
 **A declaration says USD 100.00. What does the invoice say?**
 
-Open [declaration SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening). Read the total on FATURA invoice **9Y8M3d-472**. It says **USD 1,102.44**. CIP compares the printed total directly with the fictional declaration. The difference in the value of the goods is **USD 1,002.44**. No quantity multiplier is used.
+Open [declaration SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening). Read the total on FATURA invoice **9Y8M3d-472**. It says **USD 1,102.44**. At the fixed 30 October 2026 Bank of Botswana reference rate, **USD 100.00 = P1,345.90** and **USD 1,102.44 = P14,837.69**. This gives a goods value gap of **P13,491.79**. CIP preserves the invoice in its printed currency. The coursework uses one reference date across the register. A real assessment needs the rate applicable to that shipment. [Bank of Botswana exchange rates](https://www.bankofbotswana.bw/exchange-rates/30-october-2026)
 
-The coursework assigns this case to Account HV01 and assumes an ordinary import of US-origin natural honey, HS 0409.00, with no preference or rebate. Freight is USD 20, insurance is USD 5 and the example assumes no other applicable charges. The duty rate is 22% under the General column. Standard import VAT is 14%. The VAT base includes the customs value, duty and the freight and insurance not already included in that value. The figures below are USD equivalents for comparing with the invoice. BURS collects import taxes in pula. [BURS tariff, Schedule 1 Part 1, p. 78](https://www.burs.org.bw/index.php/customsexcisemain/customs-and-exercise-downloads?download=947%3Atarif-volume-i-april-2026#page=78) · [Value Added Tax Act 2026, sections 7 and 30](https://elaws.gov.bw/principal-legislation/value-added-tax/) · [BURS payment guidance](https://www.burs.org.bw/index.php/customsexcisemain/payments-of-customs-duty-and-import-vat/pymnts-customs-duty-import-vat)
+The coursework assumes a US-origin natural honey import, HS 0409.00, with no preference, rebate or other charges. One pula buys USD 0.0743. CIP divides each dollar amount by 0.0743 and shows the resulting currency equivalents to the nearest thebe. For the tax calculation, the converted customs value of the goods is rounded to the nearest pula under section 338. The USD 20 freight charge is P269.18 and USD 5 insurance is P67.29. The general duty rate is 22%. Import VAT is 14% on goods, duty and these charges. [Botswana Customs Act, section 338](https://elaws.gov.bw/principal-legislation/customs/) · [BURS tariff, Schedule 1 Part 1, p. 78](https://www.burs.org.bw/index.php/customsexcisemain/customs-and-exercise-downloads?download=947%3Atarif-volume-i-april-2026#page=78) · [Value Added Tax Act 2026, sections 7 and 30](https://elaws.gov.bw/principal-legislation/value-added-tax/)
 
-| USD equivalent | As declared | Using the invoice |
+| Pula (BWP) | As declared | Using the invoice |
 |---|---:|---:|
-| Goods value | 100.00 | 1,102.44 |
-| Import customs duty at 22% | 22.00 | 242.54 |
-| VAT base, including duty, freight and insurance | 147.00 | 1,369.98 |
-| Import VAT at 14% | 20.58 | 191.80 |
-| Total import tax | **42.58** | **434.34** |
+| Goods value converted to pula | 1,345.90 | 14,837.69 |
+| Customs value used to calculate tax | 1,346.00 | 14,838.00 |
+| Import customs duty at 22% | 296.12 | 3,264.36 |
+| VAT base, including duty, freight and insurance | 1,978.59 | 18,438.83 |
+| Import VAT at 14% | 277.00 | 2,581.44 |
+| Total import tax | **573.12** | **5,845.80** |
 
-The scenario assumes the importer paid **USD 42.58** on declaration. If the officer confirms the higher customs value, the additional import tax is **USD 391.76** (434.34 less 42.58). A later payment of **USD 25.00** leaves **USD 366.76** on that assessment. The original invoice supports the printed amount. The declaration, classification, origin, account and postings are coursework inputs. An officer would also check that the invoice covers the same goods and quantity, and verify the currency, valuation terms and applicable charges.
+The scenario assumes **P573.12** was paid on declaration. If the officer confirms the higher value, the additional import tax is **P5,272.68**. Recording a **P300.00** payment leaves **P4,972.68** on that assessment. The original invoice supports the printed amount. The declaration, classification, origin, account and postings are coursework inputs. An officer would also check that the invoice covers the same goods and quantity, and verify the currency, valuation terms and applicable charges.
 
 ## Walk through the working application
 
-Open the dashboard, this guide and the USD register in separate tabs. Use a fresh private browser session for the payment example. A second tab in the same session can show the executive totals changing. For a new take, close all private windows first or use another clean profile.
+Open the dashboard, this guide and the declaration register in separate tabs. Use a fresh private browser session for the payment example. A second tab in the same session can show the executive totals changing. For a new take, close all private windows first or use another clean profile.
 
 | Role and question | What to click | What to explain |
 |---|---|---|
 | **Executive** — Which team should explain October? | Open [Executive Overview](https://lonemompati.github.io/cip-revenue-lab/coursework/). Select October 2026, all streams and month-end. Inspect September on the trend charts, then move away. | Review completion rose from 12% to 14% while cash recovery fell from 10% to 8%. A completed review can lead to a later payment or no adjustment. Ask Collections to investigate before drawing a conclusion. |
 | **Risk supervisor** — Which files need attention? | Open **Review Performance**. Change the cutoff to **Month-end + 90 days**, choose **Evidence needed**, then select **Show reviews over 30 days**. | At month-end none of the 368 pending reviews was over 30 days old. At the later cutoff all 368 are. The stage filter isolates 57 awaiting evidence, including 23 vehicle cases. Assign document reviewers to this group. |
 | **Finance analyst** — What could be collected next? | Open **Collections Analysis**, reset to October month-end and all debt ages. Change the collection assumption to **20%**. Compare the recorded and projected columns. | BWP 29.52m has been collected after refunds. Collecting 20% of BWP 76.58m eligible debt would add about BWP 15.32m, bringing the projection to BWP 44.84m. The slider creates no receipt. |
-| **Recovery officer** — What is the tax on the understatement? | Open [Account HV01](https://lonemompati.github.io/cip-revenue-lab/#screening/account), then open [SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening). Read the printed invoice, assess USD 391.76 and record a USD 25.00 payment. | Compare duty and VAT on each side. Open the USD executive totals to see receipts rise by exactly USD 25.00. |
+| **Recovery officer** — What is the tax on the understatement? | Open [Account HV01](https://lonemompati.github.io/cip-revenue-lab/#screening/account), then open [SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening). Read the printed invoice, assess P5,272.68 and record a P300.00 payment. | Compare duty and VAT on each side. Open the register executive totals to see receipts rise by P300.00. |
 
 ### Two views, two questions
 
@@ -55,12 +56,12 @@ The same 6,000 shipment IDs link the exercises. Their amounts should never be ad
 | | Management dashboard | Declaration recovery register |
 |---|---|---|
 | Purpose | Monitor the review backlog and collections | Check document evidence and post a case decision |
-| Currency and population | BWP, with a selected monthly cohort | USD, with all 6,000 shipments or a filtered subset |
+| Currency and population | BWP, with a selected monthly cohort | BWP, with all 6,000 shipments or a filtered subset. Source invoices retain USD or EUR. |
 | Data | Generated review and accounting histories for May–October 2026 | Public shipment IDs, original FATURA totals, simulated declarations and local postings |
 | What changes | Filters, reporting date and forecast | Assessment, payments and balance in this browser |
 | Recovery denominator | Net receipts divided by frozen estimated potential | Collection progress divides receipts by assessed additional tax |
 
-The October BWP dashboard stays at its original month-end position after a USD payment. The **USD executive overview** is the view that changes.
+The October BWP dashboard stays at its original month-end position after a practice payment. The **register executive overview** is the view that changes.
 
 ## Follow the code
 
@@ -84,13 +85,13 @@ Open [sample-kaggle.py](coursework/scripts/sample-kaggle.py#L12-L33). Python rea
 GitHub Pages serves a static React application. Vite packages JavaScript, styles and imported JSON when the site is built. **Opening the page does not run a Kaggle download, query a warehouse or perform OCR.** It loads a prepared snapshot. A new source release requires another preparation run, build and publication.
 
 - In the BWP app, [the calculation module](coursework/src/coursework-calculations.js#L1-L12) builds the scenario in memory from the shipment index, prepares its records and calculates results. [RecoveryApp](coursework/src/RecoveryApp.jsx#L73-L100) shares the month, stream and cutoff across the three pages. [The URL state](coursework/src/useReportingScope.js) keeps the selection as the user navigates.
-- In the USD app, [main.jsx](src/main.jsx#L1-L30) imports the prepared shipment records and reference index. It matches each declaration and constructs the starting ledger. [InvoiceEvidence.jsx](src/InvoiceEvidence.jsx#L3-L25) requests an evidence pack only when a case needs it. The 48 initial examples use individual image files. The remaining 5,952 pages are grouped into packs of 32 to avoid loading thousands of images at startup.
+- In the declaration register, [main.jsx](src/main.jsx#L1-L30) imports the prepared shipment records and reference index. It matches each declaration and constructs the starting ledger. [InvoiceEvidence.jsx](src/InvoiceEvidence.jsx#L3-L25) requests an evidence pack only when a case needs it. The 48 initial examples use individual image files. The remaining 5,952 pages are grouped into packs of 32 to avoid loading thousands of images at startup.
 
 ### 3. How are the tables prepared and linked?
 
 Open [the scenario generator](coursework/src/coursework-dataset.js#L1-L46), then [the cleaning function](coursework/src/coursework-preparation.js#L1-L45). The monthly profiles deliberately create worsening recovery alongside improving review completion. Seed 3009 makes the histories repeatable. These patterns support a management exercise and cannot estimate an actual border underpayment rate.
 
-To exercise the cleaning checks, the generator inserts one duplicate declaration, one duplicate receipt and extra spaces in a currency code. The preparation function normalises currency and checks dates, keys and relationships. It removes identical duplicates and rejects conflicting copies or postings allocated to the wrong declaration. This build removes two duplicate records, flags 256 uncertain extractions and identifies 237 missing invoice links. A doubtful reading stays visible for review. These counts concern the BWP scenario, separate from the USD screening queues below.
+To exercise the cleaning checks, the generator inserts one duplicate declaration, one duplicate receipt and extra spaces in a currency code. The preparation function normalises currency and checks dates, keys and relationships. It removes identical duplicates and rejects conflicting copies or postings allocated to the wrong declaration. This build removes two duplicate records, flags 256 uncertain extractions and identifies 237 missing invoice links. A doubtful reading stays visible for review. These counts concern the monthly management scenario, separate from the register screening queues below.
 
 [Open the 11 prepared tables](coursework/data/coursework/prepared/) · [Read the field definitions and row counts](coursework/data/coursework/manifest.json) · [Check each month’s results](coursework/data/coursework/reconciliation.json)
 
@@ -133,23 +134,23 @@ The two public datasets have no shared transaction key. Preparation assigns dist
 
 Tesseract reads the annotated total area offline. The reader must agree with the benchmark on amount and currency. The printed reference comes from the NUMBER annotation. A bare dollar sign, failed read or missing total requires review. The separate 24-image notebook checks the reader on a small subset and cannot establish accuracy on all 6,000 pages.
 
-The register includes **6,000** shipments. The exercise assigns a lower declared value to **2,400** shipments with usable totals. These include 1,398 USD and 1,002 EUR invoices. For those EUR examples the comparison uses a documented coursework exchange rate of USD 1.20 per EUR. The other opening checks cover 704 reference issues, 1,100 document issues and 1,796 currency issues. A missing comparison remains open.
+The register includes **6,000** shipments. The exercise assigns a lower declared value to **2,400** shipments with usable totals. These include 1,398 USD and 1,002 EUR invoices. EUR and USD amounts are converted directly to BWP using the same reference date. One pula buys EUR 0.0664 or USD 0.0743. The other opening checks cover 704 reference issues, 1,100 document issues and 1,796 currency issues. A missing comparison remains open.
 
 Only **12** of the 2,400 value discrepancies have the commodity and origin assumptions needed by the current tax calculator. These are the HV01 honey cases. The remaining discrepancies need a tariff classification and tax treatment. A value difference can be shown while tax is still unknown. The 40% share was chosen to exercise screening at scale.
 
-For a currency check open [SHP008851](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP008851#screening). Confirm the coursework exchange rate before comparing the EUR 1,621.68 invoice with the USD 1,474.04 declaration. The USD equivalent is 1,946.02, a goods value gap of USD 471.98. The [separate reference exercises](https://lonemompati.github.io/cip-revenue-lab/#invoice-matching) are outside the 6,000-shipment register.
+For a currency check open [SHP008851](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP008851#screening). Confirm the coursework exchange rate before comparing the EUR 1,621.68 invoice with the USD 1,474.04 declaration. The printed invoice converts to P24,422.89 and the declaration to P19,839.03. The goods value gap is P4,583.86. The [separate reference exercises](https://lonemompati.github.io/cip-revenue-lab/#invoice-matching) are outside the 6,000-shipment register.
 
 ### 7. What changes when I assess and collect?
 
-1. Open [SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening) in a fresh browser session. Check invoice **9Y8M3d-472** and compare both tax calculations. The declaration already accounts for USD 42.58 of tax.
-2. Assess the **USD 391.76** difference. The assessed total and outstanding balance both rise by 391.76. Receipts stay at their opening value.
-3. Enter **25.00** and record the payment. Open the [USD executive overview](https://lonemompati.github.io/cip-revenue-lab/#executive). Receipts rise by USD 25.00 and the balance falls by USD 25.00. **USD 366.76** is still owed on this case. The October BWP management snapshot keeps its 8% recovery and 14% review measures.
+1. Open [SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening) in a fresh browser session. Check invoice **9Y8M3d-472** and compare both tax calculations. The declaration already accounts for P573.12 of tax.
+2. Assess the **P5,272.68** difference. The assessed total and outstanding balance rise by P5,272.68. Receipts stay at their opening value.
+3. Enter **300.00** and record the payment. Open the [register executive overview](https://lonemompati.github.io/cip-revenue-lab/#executive). Receipts rise by P300 and the balance falls by P300. **P4,972.68** is still owed on this case. The October management snapshot keeps its 8% recovery and 14% review measures.
 
-| Register totals in a fresh session, USD equivalents | Additional tax identified | Assessed | Cash recovered | Assessed balance |
+| Register totals in a fresh session, BWP | Additional tax identified | Assessed | Cash recovered | Assessed balance |
 |---|---:|---:|---:|---:|
-| Opening | 4,812.03 | 1,010.25 | 364.18 | 646.07 |
-| After assessment | 4,812.03 | 1,402.01 | 364.18 | 1,037.83 |
-| After payment | 4,812.03 | 1,402.01 | 389.18 | 1,012.83 |
+| Opening | 64,764.56 | 13,596.32 | 4,901.02 | 8,695.30 |
+| After assessment | 64,764.56 | 18,869.00 | 4,901.02 | 13,967.98 |
+| After payment | 64,764.56 | 18,869.00 | 5,201.02 | 13,667.98 |
 
 [The ledger](src/ledger.js) validates the action and calculates the balance. [Browser storage](src/browserLedger.js) saves it for this browser and coordinates tabs where supported. [The executive overview](src/ExecutiveOverview.jsx) adds up the same rows. Another visitor has a separate copy. These practice clicks do not collect real money.
 
@@ -164,16 +165,16 @@ node scripts/trace.mjs
 node --test src/ledger.test.js coursework/src/*.test.js
 ```
 
-[The trace script](scripts/trace.mjs) runs the actual calculation functions, checks that both samples share the same shipment IDs, prints the textile example and replays the USD payment in memory. It does not alter anyone’s dashboard.
+[The trace script](scripts/trace.mjs) runs the actual calculation functions, checks that both samples share the same shipment IDs, prints the textile example and replays the BWP payment in memory. It does not alter anyone’s dashboard.
 
 ### Run the two React applications
 
-For the USD lab, run `npm ci` and `npm run dev` in the root. For the BWP dashboard, use a separate terminal in `coursework/`, run `pnpm install --frozen-lockfile` and `pnpm dev`. Run one at a time or use `npm run dev -- --port 5174` for the lab. The management app uses port 5173.
+For the invoice lab, run `npm ci` and `npm run dev` in the root. For the monthly management dashboard, use a separate terminal in `coursework/`, run `pnpm install --frozen-lockfile` and `pnpm dev`. Run one at a time or use `npm run dev -- --port 5174` for the lab. The management app uses port 5173.
 
 ### Reproduce the data and publication
 
 - **BWP tables.** Run `node coursework/scripts/export-coursework-data.mjs` to generate raw and prepared CSVs, a data dictionary, issue list and reconciliation. To rebuild the shipment sample first, run `python3 coursework/scripts/sample-kaggle.py shipments.zip` with the linked release.
-- **USD evidence.** With Python 3.10+, Pillow, Tesseract and English language data installed, run `python3 scripts/prepare.py shipments.zip /path/to/fatura_dataset`. The unpacked folder needs images and annotations. The script checks the shipment CSV hash. Changing OCR versions can change accepted readings. Rerun the tests after regeneration.
+- **Invoice evidence.** With Python 3.10+, Pillow, Tesseract and English language data installed, run `python3 scripts/prepare.py shipments.zip /path/to/fatura_dataset`. The unpacked folder needs images and annotations. The script checks the shipment CSV hash. Changing OCR versions can change accepted readings. Rerun the tests after regeneration.
 - **Publishing.** Build the management app with `pnpm build` inside `coursework/`. Copy its dist contents into `public/coursework/` at the repository root. Run `npm run build` from the root to produce `docs/`. GitHub Pages serves that directory from the main branch. The website never reads a lecturer’s local files.
 
 The public version is suitable for learning and demonstration. A production system would need authenticated access, authorised data feeds, a shared ledger and independent verification of invoice matches, exchange rates and legal duty rules.

@@ -38,7 +38,7 @@ function allocate(totalMinor, count, random) {
 
 // Seed 3009 keeps the case histories reproducible. The source shipment ID
 // connects to the Kaggle row. declarationId connects the eleven CIP tables.
-// Cohort dates and BWP events are generated separately from the USD register.
+// Cohort dates and BWP events are generated separately from the declaration register.
 export function generateCourseworkDataset(seed = 3009) {
   let state = seed >>> 0;
   const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };

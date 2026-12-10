@@ -36,3 +36,9 @@
 .dialogbody .tax-sources { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
 .dialogbody .duty-breakdown .difference { margin-top: 8px; font-size: .88rem; }
 .status.classification { color: #f0c777; }
+
+.comparison span { display: block; margin-top: 4px; font-size: .85rem; color: #b1c6d8; }
+.dialogbody .exchange-source { font-size: .78rem; color: #aec0cf; }
+.register .invoice-link { white-space: nowrap; }
+.difference strong { text-align: right; }
+.difference strong small { display: block; font-weight: normal; }

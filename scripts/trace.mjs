@@ -25,24 +25,26 @@ console.log('October BWP', {reviews:october.reviewCompletionPercent,recovery:oct
 
 const index=indexInvoices(shipments,read('invoice-references'));
 const rows=commercialRegister(shipments.map(r=>matchDeclaration(r,index)));
-console.log('USD screening queues',counts(rows,screeningQueue));
-const dollars=n=>(n/100).toFixed(2);
+console.log('Recovery lab screening queues',counts(rows,screeningQueue));
+const amount=n=>(n/100).toFixed(2);
 for (const id of ['SHP004167','SHP000302']) {
   const r=rows.find(x=>x.id===id);
   console.log(id,r.account,r.invoiceRef,{
-    declared:dollars(r.declared), printedInvoice:dollars(r.evidence.read), goodsValueGap:dollars(r.valueGap),
-    customsDutyPaid:dollars(r.declaredTax.duty), importVatPaid:dollars(r.declaredTax.vat),
-    taxAlreadyPaid:dollars(r.declaredTax.total), taxOnInvoice:dollars(r.invoiceTax.total),
-    additionalImportTax:dollars(r.potential)
+    declaredUSD:amount(r.declared), printedUSD:amount(r.evidence.read),
+    declaredBWP:amount(r.declaredBwp), invoiceBWP:amount(r.invoiceBwp), goodsGapBWP:amount(r.valueGap),
+    declaredCustomsValueBWP:amount(r.declaredTax.customsValue), correctedCustomsValueBWP:amount(r.invoiceTax.customsValue),
+    customsDutyPaidBWP:amount(r.declaredTax.duty), importVatPaidBWP:amount(r.declaredTax.vat),
+    taxAlreadyPaidBWP:amount(r.declaredTax.total), taxOnInvoiceBWP:amount(r.invoiceTax.total),
+    additionalImportTaxBWP:amount(r.potential)
   });
 }
 const i=rows.findIndex(r=>r.id==='SHP000302');
-const snapshot=step=>({step,...Object.fromEntries(Object.entries(sumRows(rows)).map(([k,v])=>[k,dollars(v)]))});
-const log=[snapshot('Opening USD register')];
+const snapshot=step=>({step,...Object.fromEntries(Object.entries(sumRows(rows)).map(([k,v])=>[k,amount(v)]))});
+const log=[snapshot('Opening BWP recovery register')];
 rows[i]=applyAction(rows[i],{type:'assess'});
 log.push(snapshot('After assessment'));
-rows[i]=applyAction(rows[i],{type:'receive',cents:2500});
-log.push(snapshot('After payment'));
-assert.equal(balance(rows[i]),36676);
+rows[i]=applyAction(rows[i],{type:'receive',cents:30000});
+log.push(snapshot('After BWP 300 receipt'));
+assert.equal(balance(rows[i]),497268);
 console.table(log);
-console.log('Outstanding on SHP000302 alone: USD',dollars(balance(rows[i])));
+console.log('Outstanding on SHP000302 alone: BWP',amount(balance(rows[i])));

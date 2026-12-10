@@ -1,31 +1,40 @@
-// Monetary amounts are integer cents. The demonstration uses a flat 10% duty.
-const trainingEuroRate = Object.freeze({
+import {honeyTariff,importTax} from './tax.js';
+
+export const trainingEuroRate = Object.freeze({
   from:'EUR', to:'USD', numerator:120, denominator:100, reference:'Training rate FX-01'
 });
 
-export const duty = cents => Math.round(cents / 10);
+export const convertAtRate = (cents, rate) => Math.round(cents * rate.numerator / rate.denominator);
+
+// First calculate the value discrepancy. Assessable tax additionally needs a
+// tariff treatment and comparable customs values. Unresolved amounts stay null.
+function compareInvoice(row, invoiceUsd) {
+  const valueGap = invoiceUsd-row.declared;
+  const invoiceTax = importTax(invoiceUsd,row.tariff);
+  const potential = invoiceTax ? Math.max(0,invoiceTax.total-row.declaredTax.total) : null;
+  let status = 'no_gap';
+  if (valueGap>0 && !invoiceTax) status='classification';
+  if (potential>0) status='review';
+  return {...row,valueGap,invoiceTax,invoiceDuty:invoiceTax?.duty??null,potential,status};
+}
+
 export const statusText = {
-  referred: 'Referred', no_gap: 'No positive gap', unlinked: 'No invoice', check: 'Check evidence', review: 'To review', clear: 'No extra duty',
+  classification:'HS / origin needed', referred: 'Referred', no_gap: 'No positive gap', unlinked: 'No invoice', check: 'Check evidence', review: 'To review', clear: 'No extra tax',
   unpaid: 'Payment due', partial: 'Part paid', paid: 'Recovered'
 };
 
 export function baseCase(row) {
   const e = row.evidence;
-  const base = { ...row, original: e ? duty(row.declared) : null, potential: null, assessed: null, recovered: 0 };
+  const tariff = row.taxProfile===honeyTariff.key ? honeyTariff : null;
+  const declaredTax = importTax(row.declared,tariff);
+  const base = { ...row, tariff, declaredTax, original:declaredTax?.total??null, valueGap:null,
+    invoiceTax:null, invoiceDuty:null, potential:null, assessed:null, recovered:0 };
   if (!e) return { ...base, status: row.match ? 'check' : 'unlinked' };
   if (e.checked && e.currency==='EUR' && row.match?.status==='matched') {
     return { ...base, fx:trainingEuroRate, status:'check' };
   }
   if (!e.checked || e.currency !== 'USD') return { ...base, status: 'check' };
-  const potential = Math.max(0, duty(e.read) - base.original);
-  if (row.example == null) return { ...base, potential, status: potential ? 'review' : 'no_gap' };
-  if (!potential) return { ...base, potential, assessed: 0, status: 'clear' };
-  // Deterministic opening examples of officer decisions and posted payments.
-  const phase = row.example % 4;
-  const assessed = phase === 0 ? null : potential;
-  const recovered = phase === 2 ? Math.floor(potential / 2) : phase === 3 ? potential : 0;
-  return { ...base, potential, assessed, recovered,
-    status: ['review','unpaid','partial','paid'][phase] };
+  return compareInvoice(base,e.read);
 }
 
 // Only an assessment creates debt. A receipt reduces that debt and raises
@@ -36,13 +45,12 @@ export function applyAction(row, action) {
       && row.evidence?.checked && row.fx?.from===row.evidence.currency && row.fx?.to==='USD'
       && Number.isSafeInteger(row.fx.numerator) && row.fx.numerator>0
       && Number.isSafeInteger(row.fx.denominator) && row.fx.denominator>0) {
-    const converted = Math.round(row.evidence.read * row.fx.numerator / row.fx.denominator);
-    const potential = Math.max(0, duty(converted)-row.original);
-    return {...row,converted,potential,status:potential?'review':'no_gap'};
+    const converted = convertAtRate(row.evidence.read,row.fx);
+    return compareInvoice({...row,converted},converted);
   }
   if (action?.type === 'refer' && row.status === 'check')
     return { ...row, status: 'referred' };
-  if (action?.type === 'assess' && row.status === 'review')
+  if (action?.type === 'assess' && row.status === 'review' && row.potential>0)
     return { ...row, assessed: row.potential, status: 'unpaid' };
   if (action?.type === 'clear' && row.status === 'review')
     return { ...row, assessed: 0, status: 'clear' };
@@ -72,21 +80,22 @@ export function parsePayment(text) {
 // A screening outcome stays fixed when an officer assesses the case or records a payment.
 export const queues = {
   match: 'Check reference',
-  gap: 'Positive duty gap',
+  gap: 'Positive value gap',
   no_gap: 'No positive gap',
   currency: 'Check currency',
   reading: 'Check document'
 };
 export function screeningQueue(row) {
-  if(row.trade) return 'gap';
+  if(row.scenario==='printed-invoice' && row.valueGap>0) return 'gap';
   if (row.match && row.match.status!=='matched') return 'match';
   const e = row.evidence;
   if (e?.reason === 'ambiguous_currency' || (e?.checked && e.currency !== 'USD')) return 'currency';
   if (!e?.checked) return 'reading';
-  return row.potential > 0 ? 'gap' : 'no_gap';
+  return row.valueGap > 0 ? 'gap' : 'no_gap';
 }
 export function screeningReason(row) {
-  if(row.trade) return 'Check that the invoice covers the same shipment, goods, quantity and currency. The printed total is the source for one lot only.';
+  if(row.status==='classification') return 'The invoice shows a higher goods value. Confirm the product classification, origin and import charges to calculate the tax to recover.';
+  if(row.scenario==='printed-invoice') return 'Compare both goods values, then use the customs duty and import VAT breakdown to review the tax to recover.';
   const e = row.evidence;
   if (row.match && row.match.status!=='matched') return 'The reference has not identified one invoice. Amount comparison and assessment are on hold.';
   if (row.converted!=null) return 'The officer confirmed the training exchange rate. The converted invoice and the declaration can now be compared in USD.';
@@ -95,5 +104,5 @@ export function screeningReason(row) {
   if (e.reason === 'ambiguous_currency') return 'The total uses a dollar sign without a currency code. An officer must confirm which dollar the invoice uses.';
   if (!e.checked) return 'The reader could not verify the amount and currency against the source label. An officer must check the document.';
   if (e.currency !== 'USD') return 'The invoice is in '+e.currency+' and the declaration is in USD. A documented exchange rate is needed before comparing them.';
-  return row.potential > 0 ? 'The verified USD invoice gives a higher duty amount at the illustrative rate. Check the basis of valuation before assessing the difference.' : 'At the illustrative rate the verified USD invoice gives no positive duty gap for this pair.';
+  return row.valueGap > 0 ? 'The printed invoice shows a higher goods value. Check the basis of valuation and the applicable import treatment.' : 'The printed invoice gives no positive goods-value gap for this pair.';
 }

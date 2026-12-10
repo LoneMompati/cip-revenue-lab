@@ -17,8 +17,8 @@ export default function ExecutiveOverview({rows,format,shared}) {
     })}</section>
     <AccountPanel rows={rows} format={format}/>
     <section className="exec-progress"><h2>Collection progress</h2>
-      <p>{rate==null?'No additional duty assessed yet.':<><strong>{rate.toFixed(1)}%</strong> of assessed extra duty collected</>}</p>
-      {rate!=null && <progress max="100" value={rate} aria-label="Share of assessed extra duty collected"/>}
+      <p>{rate==null?'No additional tax assessed yet.':<><strong>{rate.toFixed(1)}%</strong> of assessed additional tax collected</>}</p>
+      {rate!=null && <progress max="100" value={rate} aria-label="Share of assessed additional tax collected"/>}
       <p>{format(totals.recovered)} collected of {format(totals.assessed)} assessed. <a href="#screening/owed">View outstanding declarations ↗</a></p>
     </section>
     <footer>Totals update when you assess a case or record a payment. {shared?'Changes are saved in this browser and shared across its open CIP tabs.':'This browser is using tab-session storage.'}</footer>

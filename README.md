@@ -17,22 +17,25 @@ Have the four links below open before you start. Zoom in on the highlighted line
 | 40–65 seconds | [Follow the money](coursework/src/coursework-calculations.js#L55-L83) | “Here, one assessment fell from nine thousand pula to seven thousand. I use the latest version. Two payments total four thousand, then a five-hundred-pula refund brings net cash to three thousand five hundred. That leaves the same amount unpaid.” |
 | 65–90 seconds | [Open the two calculations](coursework/src/coursework-calculations.js#L145-L158) and return to [the dashboard](https://lonemompati.github.io/cip-revenue-lab/coursework/) | “Once the page loads, React displays the results from the prepared records. Sixty completed reviews out of 428 gives 14%. Cash collected is 8% of the potential. Completing a review and receiving money are different events.” |
 
-For the invoice demonstration, keep [the lot calculation](src/commercial.js#L20-L40) and [payment rules](src/ledger.js#L31-L61) ready in two more tabs. The full explanation below is for questions. You do not need to read it all during the video.
+For the invoice demonstration, open [the tax calculator](src/tax.js) and the [live declaration](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening). The [scenario code](src/commercial.js) supplies the fictional declaration and the [ledger](src/ledger.js) records the assessment and payment.
 
 ## Start with one question
 
-**An importer declares USD 1,015.05. Why does CIP ask an officer to look again?**
+**A declaration says USD 100.00. What does the invoice say?**
 
-Open [SHP004167](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP004167#screening) and expand **Original FATURA total**. The number on the document matches the declaration reference, INV/40-85/952. The printed total is USD 1,355.57. For this exercise we use it as the price of one lot. Both sides of the comparison assume eight lots of the same food.
+Open [declaration SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening). Read the total on FATURA invoice **9Y8M3d-472**. It says **USD 1,102.44**. CIP compares the printed total directly with the fictional declaration. The difference in the value of the goods is **USD 1,002.44**. No quantity multiplier is used.
 
-| What the officer checks | Calculation | USD |
-|---|---|---:|
-| Declared value | From the shipment sample | 1,015.05 |
-| Modelled shipment value | 8 × 1,355.57 | 10,844.56 |
-| Difference in goods value | 10,844.56 − 1,015.05 | 9,829.51 |
-| Potential extra duty | 1,084.46 − 101.51 at the illustrative 10% rate | 982.95 |
+The coursework assigns this case to Account HV01 and assumes an ordinary import of US-origin natural honey, HS 0409.00, with no preference or rebate. Freight is USD 20, insurance is USD 5 and the example assumes no other applicable charges. The duty rate is 22% under the General column. Standard import VAT is 14%. The VAT base includes the customs value, duty and the freight and insurance not already included in that value. The figures below are USD equivalents for comparing with the invoice. BURS collects import taxes in pula. [BURS tariff, Schedule 1 Part 1, p. 78](https://www.burs.org.bw/index.php/customsexcisemain/customs-and-exercise-downloads?download=947%3Atarif-volume-i-april-2026#page=78) · [Value Added Tax Act 2026, sections 7 and 30](https://elaws.gov.bw/principal-legislation/value-added-tax/) · [BURS payment guidance](https://www.burs.org.bw/index.php/customsexcisemain/payments-of-customs-duty-and-import-vat/pymnts-customs-duty-import-vat)
 
-Only USD 1,355.57 appears as the total on the original invoice. The lot price interpretation, quantity, goods link and account are assumptions. An officer would need to verify the goods, quantity, currency, discounts and valuation basis before deciding whether extra duty is due. A difference alone cannot establish intent.
+| USD equivalent | As declared | Using the invoice |
+|---|---:|---:|
+| Goods value | 100.00 | 1,102.44 |
+| Import customs duty at 22% | 22.00 | 242.54 |
+| VAT base, including duty, freight and insurance | 147.00 | 1,369.98 |
+| Import VAT at 14% | 20.58 | 191.80 |
+| Total import tax | **42.58** | **434.34** |
+
+The scenario assumes the importer paid **USD 42.58** on declaration. If the officer confirms the higher customs value, the additional import tax is **USD 391.76** (434.34 less 42.58). A later payment of **USD 25.00** leaves **USD 366.76** on that assessment. The original invoice supports the printed amount. The declaration, classification, origin, account and postings are coursework inputs. An officer would also check that the invoice covers the same goods and quantity, and verify the currency, valuation terms and applicable charges.
 
 ## Walk through the working application
 
@@ -43,7 +46,7 @@ Open the dashboard, this guide and the USD register in separate tabs. Use a fres
 | **Executive** — Which team should explain October? | Open [Executive Overview](https://lonemompati.github.io/cip-revenue-lab/coursework/). Select October 2026, all streams and month-end. Inspect September on the trend charts, then move away. | Review completion rose from 12% to 14% while cash recovery fell from 10% to 8%. A completed review can lead to a later payment or no adjustment. Ask Collections to investigate before drawing a conclusion. |
 | **Risk supervisor** — Which files need attention? | Open **Review Performance**. Change the cutoff to **Month-end + 90 days**, choose **Evidence needed**, then select **Show reviews over 30 days**. | At month-end none of the 368 pending reviews was over 30 days old. At the later cutoff all 368 are. The stage filter isolates 57 awaiting evidence, including 23 vehicle cases. Assign document reviewers to this group. |
 | **Finance analyst** — What could be collected next? | Open **Collections Analysis**, reset to October month-end and all debt ages. Change the collection assumption to **20%**. Compare the recorded and projected columns. | BWP 29.52m has been collected after refunds. Collecting 20% of BWP 76.58m eligible debt would add about BWP 15.32m, bringing the projection to BWP 44.84m. The slider creates no receipt. |
-| **Recovery officer** — What happens after assessment? | Open [the 12 declarations on HV01](https://lonemompati.github.io/cip-revenue-lab/#screening/account). Compare SHP004167 with SHP000302. Inspect the evidence, assess the larger case and record 25000. | The account has USD 218,296.99 in potential duty across 12 cases. The payment belongs to one assessment. Open **View updated executive totals** to see its effect across all accounts. |
+| **Recovery officer** — What is the tax on the understatement? | Open [Account HV01](https://lonemompati.github.io/cip-revenue-lab/#screening/account), then open [SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening). Read the printed invoice, assess USD 391.76 and record a USD 25.00 payment. | Compare duty and VAT on each side. Open the USD executive totals to see receipts rise by exactly USD 25.00. |
 
 ### Two views, two questions
 
@@ -53,9 +56,9 @@ The same 6,000 shipment IDs link the exercises. Their amounts should never be ad
 |---|---|---|
 | Purpose | Monitor the review backlog and collections | Check document evidence and post a case decision |
 | Currency and population | BWP, with a selected monthly cohort | USD, with all 6,000 shipments or a filtered subset |
-| Data | Generated review and accounting histories for May–October 2026 | Public shipment values, FATURA extracts, modelled quantities and local actions |
+| Data | Generated review and accounting histories for May–October 2026 | Public shipment IDs, original FATURA totals, simulated declarations and local postings |
 | What changes | Filters, reporting date and forecast | Assessment, payments and balance in this browser |
-| Recovery denominator | Net receipts divided by frozen estimated potential | Collection progress divides receipts by assessed extra duty |
+| Recovery denominator | Net receipts divided by frozen estimated potential | Collection progress divides receipts by assessed additional tax |
 
 The October BWP dashboard stays at its original month-end position after a USD payment. The **USD executive overview** is the view that changes.
 
@@ -124,39 +127,31 @@ Current assessments of BWP 122.50m less net receipts of BWP 29.52m leave BWP 92.
 
 ### 6. How does the invoice comparison work?
 
-[Offline preparation](scripts/prepare.py#L173-L198) → [invoice references](scripts/invoice_references.py) → [match decision](src/matching.js#L1-L37) → [commercial assumptions](src/commercial.js#L1-L45)
+[Offline preparation](scripts/prepare.py#L173-L198) → [invoice references](scripts/invoice_references.py) → [match decision](src/matching.js#L1-L37) → [fictional declarations and tax profiles](src/commercial.js)
 
 The two public datasets have no shared transaction key. Preparation assigns distinct FATURA pages to the shipment sample and copies available annotated invoice numbers into the exercise. The application then searches for that reference. This tests the handling of references and exceptions. It does not prove that a real shipment and invoice belong together.
 
 Tesseract reads the annotated total area offline. The reader must agree with the benchmark on amount and currency. The printed reference comes from the NUMBER annotation. A bare dollar sign, failed read or missing total requires review. The separate 24-image notebook checks the reader on a small subset and cannot establish accuracy on all 6,000 pages.
 
-| Opening queue | Shipments | Reason |
-|---|---:|---|
-| Check reference | 704 | 702 missing and two ambiguous references |
-| Check document | 1,100 | Amount or currency could not be verified, or the total area was missing |
-| Check currency | 1,796 | Currency is ambiguous or needs a rate check |
-| Positive duty gap | 2,400 | The deliberately constructed commercial scenarios |
-| No positive gap | 0 | No remaining case passes all direct comparison checks with a zero gap in this release |
+The register includes **6,000** shipments. The exercise assigns a lower declared value to **2,400** shipments with usable totals. These include 1,398 USD and 1,002 EUR invoices. For those EUR examples the comparison uses a documented coursework exchange rate of USD 1.20 per EUR. The other opening checks cover 704 reference issues, 1,100 document issues and 1,796 currency issues. A missing comparison remains open.
 
-The 2,400 cases comprise 1,398 USD and 1,002 EUR documents. The EUR commercial examples use USD 1.20 per EUR after multiplying the lot price by quantity. The generator chooses whole lots to create larger differences. Of the 2,400 examples, 247 reach USD 10,000 in potential duty. **The 40% share is a design choice.** The other 60% include unresolved checks. They cannot be described as compliant.
+Only **12** of the 2,400 value discrepancies have the commodity and origin assumptions needed by the current tax calculator. These are the HV01 honey cases. The remaining discrepancies need a tariff classification and tax treatment. A value difference can be shown while tax is still unknown. The 40% share was chosen to exercise screening at scale.
 
-For a manual exchange-rate example, open [SHP008851](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP008851#screening). Confirm the training rate to compare EUR 1,621.68 with USD 1,474.04 declared. This gives USD 1,946.02 converted and USD 47.20 in potential duty. The [seven worked examples](https://lonemompati.github.io/cip-revenue-lab/#invoice-matching) are separate from all 6,000 shipment totals.
+For a currency check open [SHP008851](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP008851#screening). Confirm the coursework exchange rate before comparing the EUR 1,621.68 invoice with the USD 1,474.04 declaration. The USD equivalent is 1,946.02, a goods value gap of USD 471.98. The [separate reference exercises](https://lonemompati.github.io/cip-revenue-lab/#invoice-matching) are outside the 6,000-shipment register.
 
 ### 7. What changes when I assess and collect?
 
-Open [SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening). The model assumes the same 940 lots on each side. At USD 1,102.44 per lot, the shipment value is USD 1,036,293.60 against USD 35,062.08 declared. At the training rate of 10%, duty on each value is rounded separately. USD 103,629.36 less USD 3,506.21 gives **USD 100,123.15** in potential duty. This flat rate is a coursework assumption, not a Botswana tariff determination.
+1. Open [SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening) in a fresh browser session. Check invoice **9Y8M3d-472** and compare both tax calculations. The declaration already accounts for USD 42.58 of tax.
+2. Assess the **USD 391.76** difference. The assessed total and outstanding balance both rise by 391.76. Receipts stay at their opening value.
+3. Enter **25.00** and record the payment. Open the [USD executive overview](https://lonemompati.github.io/cip-revenue-lab/#executive). Receipts rise by USD 25.00 and the balance falls by USD 25.00. **USD 366.76** is still owed on this case. The October BWP management snapshot keeps its 8% recovery and 14% review measures.
 
-1. Inspect the original FATURA total and compare the amounts. Select **Assess $100,123.15**. This creates an amount due. Cash has not changed.
-2. Type **25000** in Payment received and select **Record payment**. The case is now part paid, with **USD 75,123.15** left.
-3. Open [Executive overview](https://lonemompati.github.io/cip-revenue-lab/#executive). Select a total to see the declarations behind it. The table below assumes a new browser profile with no earlier actions.
-
-| All 6,000 shipments, USD | Potential | Assessed | Recovered | Still owed |
+| Register totals in a fresh session, USD equivalents | Additional tax identified | Assessed | Cash recovered | Assessed balance |
 |---|---:|---:|---:|---:|
-| Opening | 6,334,267.45 | 2,637,240.43 | 938,332.25 | 1,698,908.18 |
-| After assessment | 6,334,267.45 | 2,737,363.58 | 938,332.25 | 1,799,031.33 |
-| After payment | 6,334,267.45 | 2,737,363.58 | 963,332.25 | 1,774,031.33 |
+| Opening | 4,812.03 | 1,010.25 | 364.18 | 646.07 |
+| After assessment | 4,812.03 | 1,402.01 | 364.18 | 1,037.83 |
+| After payment | 4,812.03 | 1,402.01 | 389.18 | 1,012.83 |
 
-[ledger.js](src/ledger.js#L31-L78) validates the action and recalculates the balance. [browserLedger.js](src/browserLedger.js) saves actions in browser storage and coordinates tabs when supported. [ExecutiveOverview.jsx](src/ExecutiveOverview.jsx) adds up the same rows. Other visitors have their own copy. The public app provides no central account, officer authentication or permanent audit trail.
+[The ledger](src/ledger.js) validates the action and calculates the balance. [Browser storage](src/browserLedger.js) saves it for this browser and coordinates tabs where supported. [The executive overview](src/ExecutiveOverview.jsx) adds up the same rows. Another visitor has a separate copy. These practice clicks do not collect real money.
 
 ## Run the checks yourself
 

@@ -14,3 +14,25 @@
 .metrics strong{font-size:clamp(17px,1.8vw,28px);overflow-wrap:anywhere}
 .dialogbody .comparison b{font-size:clamp(16px,3vw,24px)}
 @media(max-width:600px){.accountLinks{width:100%}.accountPanel,.lot{padding:13px}.dialogbody .comparison{grid-template-columns:1fr}}
+.register th { white-space: normal; line-height: 1.35; }
+.register td { font-variant-numeric: tabular-nums; }
+.invoice-link { background: none; border: 0; padding: 4px 0; color: #a6cfff; font-size: inherit; }
+.invoice-link:hover, .case:hover { text-decoration: underline; }
+.potential-amount, .duty-result dd { color: #f0c777; font-weight: 650; }
+.dialogbody .comparison { margin-bottom: 12px; }
+.dialogbody .difference { background: #192d3e; padding: 9px 10px; border-radius: 5px; }
+.duty-breakdown { padding-top: 4px; margin-bottom: 16px; }
+.duty-breakdown h3 { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 1rem; }
+.duty-breakdown h3 small { font-weight: normal; }
+.duty-breakdown dd { margin-left: 12px; text-align: right; }
+.dialogbody .duty-breakdown p { margin: 0; font-size: .8rem; }
+.dialogbody .tax-context { margin: 8px 0; }
+.tax-calculation { margin: 8px 0; table-layout: fixed; white-space: normal; }
+.tax-calculation td, .tax-calculation th { padding: 7px 8px; font-size: .81rem; text-align: right; }
+.tax-calculation th:first-child { text-align: left; width: 42%; }
+.tax-calculation td:nth-child(2), .tax-calculation thead th:nth-child(2) { text-align: right; }
+.tax-calculation tbody th { background: transparent; color: #d6e4f0; font-weight: normal; }
+.tax-calculation tbody tr:last-child > * { font-weight: 700; }
+.dialogbody .tax-sources { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
+.dialogbody .duty-breakdown .difference { margin-top: 8px; font-size: .88rem; }
+.status.classification { color: #f0c777; }

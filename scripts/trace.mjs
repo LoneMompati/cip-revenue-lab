@@ -29,15 +29,20 @@ console.log('USD screening queues',counts(rows,screeningQueue));
 const dollars=n=>(n/100).toFixed(2);
 for (const id of ['SHP004167','SHP000302']) {
   const r=rows.find(x=>x.id===id);
-  console.log(id,r.account,r.invoiceRef,{declared:dollars(r.declared),pricePerLot:dollars(r.evidence.read),lots:r.trade.lots,modelled:dollars(r.converted),potentialDuty:dollars(r.potential)});
+  console.log(id,r.account,r.invoiceRef,{
+    declared:dollars(r.declared), printedInvoice:dollars(r.evidence.read), goodsValueGap:dollars(r.valueGap),
+    customsDutyPaid:dollars(r.declaredTax.duty), importVatPaid:dollars(r.declaredTax.vat),
+    taxAlreadyPaid:dollars(r.declaredTax.total), taxOnInvoice:dollars(r.invoiceTax.total),
+    additionalImportTax:dollars(r.potential)
+  });
 }
 const i=rows.findIndex(r=>r.id==='SHP000302');
 const snapshot=step=>({step,...Object.fromEntries(Object.entries(sumRows(rows)).map(([k,v])=>[k,dollars(v)]))});
 const log=[snapshot('Opening USD register')];
 rows[i]=applyAction(rows[i],{type:'assess'});
 log.push(snapshot('After assessment'));
-rows[i]=applyAction(rows[i],{type:'receive',cents:2500000});
+rows[i]=applyAction(rows[i],{type:'receive',cents:2500});
 log.push(snapshot('After payment'));
-assert.equal(balance(rows[i]),7512315);
+assert.equal(balance(rows[i]),36676);
 console.table(log);
 console.log('Outstanding on SHP000302 alone: USD',dollars(balance(rows[i])));

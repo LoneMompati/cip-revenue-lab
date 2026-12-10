@@ -42,3 +42,11 @@
 .register .invoice-link { white-space: nowrap; }
 .difference strong { text-align: right; }
 .difference strong small { display: block; font-weight: normal; }
+
+.collection-summary, .collection-summary > div, .stage-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.collection-summary { justify-content: space-between; margin: 0 0 20px; }
+.collection-summary h2 { font-size: 1rem; }
+.collection-summary .matchintro { margin: 0; }
+.stage-links { gap: 6px; }
+.stage-links button { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; }
+.stage-links button[aria-pressed="true"] { background: #213c54; border-color: #83b7e5; }

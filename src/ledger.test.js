@@ -210,8 +210,8 @@ test('each selected declaration compares directly with its printed invoice and p
   }
   const group=cases.filter(r=>r.account===account);
   assert.equal(group.length,12);
-  assert.equal(batch.filter(r=>r.tariff).length,12);
-  assert.equal(cases.filter(r=>r.status==='classification').length,2388);
+  assert.equal(batch.filter(r=>r.tariff).length,129);
+  assert.equal(cases.filter(r=>r.status==='classification').length,2271);
   assert.ok(group.every(r=>r.commodity==='Food'));
   assert.deepEqual(sumRows(group),{potential:6476456,assessed:1359632,recovered:490102,owed:869530});
   const small=group.find(r=>r.id==='SHP004167');
@@ -220,7 +220,7 @@ test('each selected declaration compares directly with its printed invoice and p
   assert.deepEqual([featuredRow.declared,featuredRow.evidence.read,featuredRow.valueGap,featuredRow.original,featuredRow.invoiceDuty,featuredRow.potential],[10000,110244,1349179,57312,326436,527268]);
   assert.equal(balance(featuredRow),null);
   const before=sumRows(batch);
-  assert.deepEqual(before,{potential:6476456,assessed:1359632,recovered:490102,owed:869530});
+  assert.deepEqual(before,{potential:39581474,assessed:34464650,recovered:18477796,owed:15986854});
   batch[i]=applyAction(featuredRow,{type:'assess'});
   assert.equal(sumRows(batch).recovered,before.recovered);
   assert.equal(balance(batch[i]),527268);
@@ -228,6 +228,35 @@ test('each selected declaration compares directly with its printed invoice and p
   assert.equal(balance(batch[i]),497268);
   assert.deepEqual(sumRows(batch),{potential:before.potential,assessed:before.assessed+527268,recovered:before.recovered+30000,owed:before.owed+497268});
   assert.equal(applyAction(batch[i],{type:'receive',cents:497269}),batch[i]);
+});
+
+test('opening collection cases have distinct matched invoices and reconciled receipts',()=>{
+  const register=commercialRegister(input.map(r=>matchDeclaration(r,index)));
+  const byId=new Map(register.map(row=>[row.id,row]));
+  const entries=fixture('collection-openings').cases;
+  assert.equal(entries.length,117);
+  assert.equal(new Set(entries.map(entry=>entry.shipment)).size,117);
+  assert.equal(new Set(entries.map(entry=>entry.invoice)).size,117);
+  for(const entry of entries) {
+    const row=byId.get(entry.shipment);
+    assert.equal(row.match.status,'matched');
+    assert.equal(row.evidence.document,entry.invoice);
+    assert.equal(row.potential,entry.assessmentThebe);
+    assert.equal(row.assessed,entry.assessmentThebe);
+    assert.equal(row.recovered,entry.receiptThebe);
+    assert.equal(balance(row),entry.assessmentThebe-entry.receiptThebe);
+  }
+  const counts=Object.fromEntries(['paid','partial','unpaid','review'].map(key=>[key,register.filter(r=>r.status===key).length]));
+  assert.deepEqual(counts,{paid:50,partial:30,unpaid:40,review:9});
+  const top=register.filter(r=>r.assessed>0).sort((a,b)=>b.assessed-a.assessed).slice(0,3);
+  assert.deepEqual(top.map(r=>[r.id,r.status,r.recovered,balance(r)]),[
+    ['SHP004696','paid',708559,0],['SHP004582','partial',250000,428585],['SHP003589','unpaid',0,672684]
+  ]);
+  const partial=top[1];
+  const settled=applyAction(partial,{type:'receive',cents:balance(partial)});
+  assert.equal(settled.status,'paid');
+  assert.equal(balance(settled),0);
+  assert.equal(settled.recovered,settled.assessed);
 });
 
 test('rounds each tax component before subtraction and preserves a negative value difference',()=>{

@@ -2,9 +2,21 @@
 
 A customs officer has time to open only some of the declarations arriving at a busy border. If the officer never opens a particular shipment, a large difference between its declaration and supporting documents can go unnoticed. CIP shows **which cases deserve a closer look, where reviews are delayed and how much money has actually been received**.
 
-[Open the management dashboard](https://lonemompati.github.io/cip-revenue-lab/coursework/) · [Inspect Account HV01](https://lonemompati.github.io/cip-revenue-lab/#screening/account) · [View register totals in BWP](https://lonemompati.github.io/cip-revenue-lab/#executive) · [Browse the data](coursework/data/coursework/) · [Follow the code](#follow-the-code)
+[Open the recovery register](https://lonemompati.github.io/cip-revenue-lab/#screening) · [Open the October management dashboard](https://lonemompati.github.io/cip-revenue-lab/coursework/) · [View register totals in BWP](https://lonemompati.github.io/cip-revenue-lab/#executive) · [Follow the code](#follow-the-code)
 
 Anyone can open these pages without signing in. The project uses public data and invented coursework events. It has no connection to a customs authority, a private database or a payment system. All amounts and targets illustrate how the application works.
+
+## Show where the money went
+
+Open **Shipment screening → Recovery register**. The first three declarations show three different outcomes. Open a shipment to read the invoice, see the duty and VAT calculation, and follow its payment history. The opening register has **50 fully recovered declarations, 30 part paid and 40 awaiting their first payment**. Select any of those stages above the table to see the cases behind the count.
+
+| Declaration | Assessment outcome | Additional tax assessed | Cash recovered | Still owed |
+|---|---|---:|---:|---:|
+| [SHP004696](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP004696#screening) | Recovered | P7,085.59 | P7,085.59 | P0.00 |
+| [SHP004582](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP004582#screening) | Part paid | P6,785.85 | P2,500.00 | P4,285.85 |
+| [SHP003589](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP003589#screening) | Payment due | P6,726.84 | P0.00 | P6,726.84 |
+
+For the first case, the declaration says **USD 149.68** and the FATURA invoice shows **USD 1,496.83**. That difference tells the officer which declaration to open. The tax calculation establishes the additional amount due. A receipt establishes how much Finance has collected. To post a new assessment and payment yourself, use [SHP000302](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP000302#screening).
 
 ## A 90-second code demonstration
 
@@ -136,7 +148,9 @@ Tesseract reads the annotated total area offline. The reader must agree with the
 
 The register includes **6,000** shipments. The exercise assigns a lower declared value to **2,400** shipments with usable totals. These include 1,398 USD and 1,002 EUR invoices. EUR and USD amounts are converted directly to BWP using the same reference date. One pula buys EUR 0.0664 or USD 0.0743. The other opening checks cover 704 reference issues, 1,100 document issues and 1,796 currency issues. A missing comparison remains open.
 
-Only **12** of the 2,400 value discrepancies have the commodity and origin assumptions needed by the current tax calculator. These are the HV01 honey cases. The remaining discrepancies need a tariff classification and tax treatment. A value difference can be shown while tax is still unknown. The 40% share was chosen to exercise screening at scale.
+Of the **2,400** value discrepancies, **129** have an explicit coursework commodity and origin assumption for calculating tax. These include the 12 Account HV01 declarations and 117 other food shipments with their own matched invoices. The exercise assigns the honey tariff to these cases. FATURA supplies the printed invoice total. The other **2,271** gaps stay open for classification. In the opening register, 120 of the 129 already have assessments and nine await an officer decision. The 40% share was chosen to exercise screening at scale.
+
+The [opening assessment and receipt records](data/collection-openings.json) identify each of those 117 food shipments and its invoice. Amounts are stored in thebe. When CIP loads them it checks the invoice ID, recalculates the tax, and checks that the payment fits the assessment. A missing receipt leaves the full assessment outstanding.
 
 For a currency check open [SHP008851](https://lonemompati.github.io/cip-revenue-lab/?shipment=SHP008851#screening). Confirm the coursework exchange rate before comparing the EUR 1,621.68 invoice with the USD 1,474.04 declaration. The printed invoice converts to P24,422.89 and the declaration to P19,839.03. The goods value gap is P4,583.86. The [separate reference exercises](https://lonemompati.github.io/cip-revenue-lab/#invoice-matching) are outside the 6,000-shipment register.
 
@@ -148,9 +162,9 @@ For a currency check open [SHP008851](https://lonemompati.github.io/cip-revenue-
 
 | Register totals in a fresh session, BWP | Additional tax identified | Assessed | Cash recovered | Assessed balance |
 |---|---:|---:|---:|---:|
-| Opening | 64,764.56 | 13,596.32 | 4,901.02 | 8,695.30 |
-| After assessment | 64,764.56 | 18,869.00 | 4,901.02 | 13,967.98 |
-| After payment | 64,764.56 | 18,869.00 | 5,201.02 | 13,667.98 |
+| Opening | 395,814.74 | 344,646.50 | 184,777.96 | 159,868.54 |
+| After assessment | 395,814.74 | 349,919.18 | 184,777.96 | 165,141.22 |
+| After payment | 395,814.74 | 349,919.18 | 185,077.96 | 164,841.22 |
 
 [The ledger](src/ledger.js) validates the action and calculates the balance. [Browser storage](src/browserLedger.js) saves it for this browser and coordinates tabs where supported. [The executive overview](src/ExecutiveOverview.jsx) adds up the same rows. Another visitor has a separate copy. These practice clicks do not collect real money.
 

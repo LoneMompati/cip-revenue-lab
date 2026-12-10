@@ -42,7 +42,7 @@ function invoiceAmount(evidence) {
   }).format(evidence.read / 100);
 }
 const fields=[['potential','Potential tax to recover','Customs duty and import VAT'],['assessed','Tax assessed by officers','Confirmed additional import tax'],['recovered','Cash recovered','Payments against additional tax'],['owed','Still owed','Assessed tax less payments']];
-const sorts={owed:r=>balance(r)??-1,potential:r=>r.potential??-1,valueGap:r=>r.valueGap??-Infinity,declared:r=>r.declared};
+const sorts={assessed:r=>r.assessed??-1,owed:r=>balance(r)??-1,potential:r=>r.potential??-1,valueGap:r=>r.valueGap??-Infinity,declared:r=>r.declared};
 function Status({row}){return <span className={'status '+row.status}><i/>{statusText[row.status]}</span>}
 function Modal({title,onClose,children}){
   const ref=useRef(null);
@@ -56,7 +56,7 @@ function Sources(){return <div className="dialogbody"><h2>Where the records come
   <p>The datasets have no common transaction ID. The first 48 pilot pairings illustrate review and collection. The other 5,952 shipments each receive one unused invoice selected in repeatable hash order. During preparation the available printed reference is copied to a simulated declaration field. The register then looks that field up across the full invoice index. A missing or duplicate reference holds the case for review. The pairings and their results do not measure real underpayment.</p>
   <p>Where a total is labelled, Tesseract reads the printed line. The amount and currency must agree with the annotation before CIP uses the figure. Missing totals, uncertain reads and ambiguous currencies go to an officer. CIP converts the declaration and the matched invoice into pula using the <a href={exchangeSource}>Bank of Botswana rates for 30 October 2026</a>. One pula buys USD {quote('USD')} or EUR {quote('EUR')}. Divide the source amount by its quote to get pula. EUR invoices awaiting confirmation stay in the currency queue.</p>
   <p>The teaching scenario assumes the declaration and matched invoice cover the same goods and quantity. CIP uses the printed payable total once per declaration. The 40% share describes the chosen goods-value discrepancies. A monetary tax estimate also needs a commodity classification and origin.</p>
-  <p>The 12 declarations for Account HV01 assume US-origin natural honey. Each calculation shows the Botswana rates and sources, the taxable amounts and the assumed freight and insurance. Duty, VAT, assessments, receipts and balances are calculated in pula. The original invoice keeps its printed currency.</p>
+  <p>The 12 Account HV01 declarations and 117 other food shipments use a coursework classification of US-origin natural honey. Each of the 117 has an opening assessment linked to its invoice, with the amount received recorded in thebe. The invoice supplies the printed total. The scenario supplies the classification, origin, and collection history. Each case shows the rates, freight, insurance and tax calculations in pula.</p>
   <p>Invoice matching searches FATURA’s annotated NUMBER field. The simulated declarations supply their own references and USD values. A missing, unknown or duplicate reference stops the comparison. This view reports its own cases separately from shipment screening.</p>
   <p>Account aliases, original tax payments, assessments and collection entries are simulated. Changes are saved in this browser. Worked examples use a separate set of declarations.</p></div>}
 function ImportTaxCalculation({row}) {
@@ -146,12 +146,15 @@ function CaseDetail({row,history,opening,post}){
 function RegisterTable({rows,matching,open}) {
   return <div className="scroll" tabIndex="0" aria-label="Scrollable declaration register">
     <table className="register"><thead><tr>
-      {['Declaration / account','Stage','Declared goods value','Printed invoice total','Goods value gap','Customs duty paid','Import VAT paid','Total tax paid on declaration','Potential additional tax to recover','Cash recovered','Still owed'].map(label=><th scope="col" key={label}>{label}</th>)}
+      {['Declaration / account','Stage','Additional tax assessed','Cash recovered','Still owed','Declared goods value','Printed invoice total','Goods value gap','Customs duty paid','Import VAT paid','Total tax paid on declaration','Potential additional tax to recover'].map(label=><th scope="col" key={label}>{label}</th>)}
     </tr></thead><tbody>{rows.map(row=>{
       const owed=balance(row);
       return <tr key={row.id}>
         <td><button className="case" onClick={()=>open(row.id)}>{row.id} ↗</button><small>{matching?row.label:(row.account??'—')+' · '+row.commodity}</small></td>
         <td><Status row={row}/><small>{matchLabels[row.match.status]}</small></td>
+        <td>{format(row.assessed)}</td>
+        <td className={row.recovered>0?'green':''}>{format(row.recovered)}</td>
+        <td className={owed>0?'red':''}>{format(owed)}</td>
         <td>{format(row.declaredBwp)}<small>{format(row.declared,'USD')} declared</small></td>
         <td>{row.evidence
           ? <button className="invoice-link" aria-label={'View printed invoice for '+row.id} onClick={()=>open(row.id)}>{invoiceAmount(row.evidence)} ↗</button>
@@ -161,8 +164,6 @@ function RegisterTable({rows,matching,open}) {
         <td>{format(row.declaredTax?.vat)}{row.tariff && <small>{row.tariff.vatPercent}%</small>}</td>
         <td>{format(row.original)}</td>
         <td className={row.potential>0?'potential-amount':''}>{format(row.potential)}</td>
-        <td className={row.recovered>0?'green':''}>{format(row.recovered)}</td>
-        <td className={owed>0?'red':''}>{format(owed)}</td>
       </tr>;
     })}</tbody></table>
   </div>;
@@ -177,10 +178,16 @@ function RecoveryView({matching,executive,measure,focused}){
     return counts;
   },[records]);
   const events=useSyncExternalStore(subscribe,getEvents);
-  const [queue,setQueue]=useState('all'),[minimum,setMinimum]=useState(''),[stage,setStage]=useState('all'),[query,setQuery]=useState(''),[sort,setSort]=useState(matching?'id':focused?'potential':'owed'),[page,setPage]=useState(0),[selected,setSelected]=useState(()=>{const id=new URLSearchParams(window.location.search).get('shipment');return !focused && !executive && !measure && !matching && shipmentIds.has(id)?id:null}),[sources,setSources]=useState(false);
+  const [queue,setQueue]=useState('all'),[minimum,setMinimum]=useState(''),[stage,setStage]=useState('all'),[query,setQuery]=useState(''),[sort,setSort]=useState(matching?'id':focused?'potential':measure?'owed':'assessed'),[page,setPage]=useState(0),[selected,setSelected]=useState(()=>{const id=new URLSearchParams(window.location.search).get('shipment');return !focused && !executive && !measure && !matching && shipmentIds.has(id)?id:null}),[sources,setSources]=useState(false);
+  const registerHeading=useRef(null);
   // Replay only the actions saved for this scenario. The register and executive
   // page share these rows, so a payment changes both views without another import.
   const rows=useMemo(()=>records.map(r=>caseHistory(r,events).reduce(applyAction,r)),[events,records]);
+  const collectionStages=useMemo(()=>{
+    const totals={paid:0,partial:0,unpaid:0};
+    for(const row of rows) if(Object.hasOwn(totals,row.status)) totals[row.status]++;
+    return totals;
+  },[rows]);
   const filtered=useMemo(()=>{
     const term=query.trim().toLowerCase();
     return contributingRows(rows,measure).filter(r=>(!focused||r.account===account)&&(queue==='all'||screeningQueue(r)===queue)&&(!Number(minimum)||(r.potential??0)>=Math.round(Number(minimum)*100))&&(stage==='all'||r.status===stage)&&(!term||[r.id,r.commodity,r.account,r.invoiceRef,r.label].some(s=>s?.toLowerCase().includes(term))))
@@ -189,24 +196,31 @@ function RecoveryView({matching,executive,measure,focused}){
   const sums=sumRows(filtered),hasComparison=filtered.some(r=>r.potential!=null),hasAssessment=filtered.some(r=>r.assessed!=null),size=12,last=Math.max(0,Math.ceil(filtered.length/size)-1),current=Math.min(page,last);
   const active=selected?rows.find(r=>r.id===selected):null;
   function change(set,value){set(value);setPage(0)}
+  function openCollectionStage(key){
+    setStage(key);setQueue('all');setQuery('');setMinimum('');setSort('assessed');setPage(0);
+    registerHeading.current?.focus();
+  }
   function post(action){
     return postEvent(records.find(r=>r.id===selected),action);
   }
   return <><header className="mast"><div className="brand"><b className="mark">CIP</b><span>Customs Intelligence Platform</span></div><button onClick={()=>setSources(true)}>Data sources ↗</button></header>
   <main><nav aria-label="Recovery views" className="viewnav"><a href="#executive" aria-current={executive?'page':undefined}>Executive overview</a><a href="#screening" aria-current={!executive&&!matching?'page':undefined}>Shipment screening</a><a href="#invoice-matching" aria-current={matching?'page':undefined}>Worked examples</a></nav>{executive ? <ExecutiveOverview rows={rows} format={format} shared={sharedAcrossTabs}/> : <><header className="pagehead"><div><p className="overline">DECLARATION REVIEW</p><h1>{matching?'Invoice matching':'Revenue recovery'}</h1><p>{matching?'Find the supporting invoice, check the currency and follow any additional import tax.':'Compare the declared value with the printed invoice and follow additional import tax from assessment to payment.'}</p></div><div className="coverage"><small>Unique invoice matches</small><strong>{count(linked)} <span>/ {records.length.toLocaleString()}</span></strong><small>{matching?'simulated declarations':'shipments screened'}</small></div></header>
   {!matching && !measure && <AccountPanel rows={rows} format={format} open={setSelected} focused={focused}/>}
-  {!matching && !measure && !focused && <p className="matchintro">Check a currency mismatch on <button className="case" onClick={()=>setSelected('SHP008851')}>SHP008851 ↗</button>.</p>}
+  {!matching && !measure && !focused && <section className="collection-summary" aria-label="Collection stages">
+    <div><h2>Assessed declarations</h2><div className="stage-links">{Object.entries(collectionStages).map(([key,n])=><button key={key} aria-pressed={stage===key} onClick={()=>openCollectionStage(key)}><span className={'status '+key}><i/>{statusText[key]}</span><strong>{count(n)}</strong></button>)}</div></div>
+    <p className="matchintro">Currency check <button className="case" onClick={()=>setSelected('SHP008851')}>SHP008851 ↗</button></p>
+  </section>}
   {matching && <p className="matchintro">Search covers {count(indexedCount)} FATURA invoices with a printed reference among {count(shipments.length)} documents. The seven training declarations have their own totals. Start with <button className="case" onClick={()=>setSelected('SIM-001')}>SIM-001 ↗</button> to trace an underpayment.</p>}
   {measure && <div className="measure-context"><a href="#executive">← Executive overview</a><strong>{measures.find(m=>m.key===measure).label} · contributing declarations</strong><a href="#screening">Show all shipments</a></div>}
   {!measure && !focused && <section className="screening" aria-label="Screening outcomes"><div className="screenhead"><h2>Screening outcomes</h2><small>Whole batch · select a queue to open its declarations</small></div>
-    <div className="queues">{[['all','All screened'],...visibleQueues].map(([key,label])=><button key={key} aria-pressed={queue===key} onClick={()=>{setQueue(key);setStage('all');setQuery('');setMinimum('');setPage(0);setSort(key==='gap'?'valueGap':'owed')}}><span>{label}</span><b>{count(key==='all'?records.length:(queueCounts[key]??0))}</b></button>)}</div>
+    <div className="queues">{[['all','All screened'],...visibleQueues].map(([key,label])=><button key={key} aria-pressed={queue===key} onClick={()=>{setQueue(key);setStage('all');setQuery('');setMinimum('');setPage(0);setSort(key==='gap'?'valueGap':key==='all'&&!matching?'assessed':'owed')}}><span>{label}</span><b>{count(key==='all'?records.length:(queueCounts[key]??0))}</b></button>)}</div>
   </section>}
   <section aria-label="Totals for filtered declarations" className="metrics">{fields.map(([key,label,note])=><article key={key} className={key}><small>{label}</small><strong>{format((key==='potential'?hasComparison:key==='recovered'||hasAssessment)?sums[key]:null)}</strong><span>{note}</span></article>)}</section>
-  <section className="work"><div className="workhead"><div><h2>Recovery register</h2><p>Select a printed invoice total to see the document. Tax and balances are in Botswana pula.</p></div><span className="unit">BWP · 30 Oct 2026 rates</span></div>
+  <section className="work"><div className="workhead"><div><h2 ref={registerHeading} tabIndex="-1">Recovery register</h2><p>Select a printed invoice total to see the document. Tax and balances are in Botswana pula.</p></div><span className="unit">BWP · 30 Oct 2026 rates</span></div>
   <div className="tools"><label>Search<input type="search" placeholder={matching?"Declaration or invoice reference":"Shipment, invoice reference or account"} value={query} onChange={e=>change(setQuery,e.target.value)}/></label>
   <label>Minimum tax to recover (BWP)<input type="number" min="0" step="0.01" placeholder="Any amount" value={minimum} onChange={e=>change(setMinimum,e.target.value.startsWith('-')?'':e.target.value)}/></label>
   <label>Stage<select aria-label="Stage" value={stage} onChange={e=>change(setStage,e.target.value)}><option value="all">All stages</option>{Object.entries(statusText).filter(([k])=>k!=='unlinked').map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-  <label>Sort by<select aria-label="Sort by" value={sort} onChange={e=>change(setSort,e.target.value)}><option value="id">Declaration ID</option><option value="owed">Highest balance</option><option value="potential">Most tax to recover</option><option value="valueGap">Largest goods value gap</option><option value="declared">Declared value</option></select></label></div>
+  <label>Sort by<select aria-label="Sort by" value={sort} onChange={e=>change(setSort,e.target.value)}><option value="id">Declaration ID</option><option value="assessed">Highest assessment</option><option value="owed">Highest balance</option><option value="potential">Most tax to recover</option><option value="valueGap">Largest goods value gap</option><option value="declared">Declared value</option></select></label></div>
   <RegisterTable rows={filtered.slice(current*size,(current+1)*size)} matching={matching} open={setSelected}/>
   {!filtered.length && <p className="empty">No declarations match these filters. <button onClick={()=>{setQuery('');setStage('all');setQueue('all');setMinimum('');setPage(0)}}>Clear filters</button></p>}
   <div className="pager"><small>{filtered.length?current*size+1:0}–{Math.min((current+1)*size,filtered.length)} of {filtered.length.toLocaleString()} declarations</small><div><button disabled={!current} onClick={()=>setPage(current-1)}>Previous</button><button disabled={current===last} onClick={()=>setPage(current+1)}>Next</button></div></div></section>

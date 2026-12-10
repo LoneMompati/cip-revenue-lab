@@ -27,6 +27,11 @@ const index=indexInvoices(shipments,read('invoice-references'));
 const rows=commercialRegister(shipments.map(r=>matchDeclaration(r,index)));
 console.log('Recovery lab screening queues',counts(rows,screeningQueue));
 const amount=n=>(n/100).toFixed(2);
+const examples=['SHP004696','SHP004582','SHP003589'].map(id=>rows.find(row=>row.id===id));
+console.table(examples.map(row=>({
+  declaration:row.id, invoice:row.invoiceRef, assessedBWP:amount(row.assessed),
+  receivedBWP:amount(row.recovered), outstandingBWP:amount(balance(row))
+})));
 for (const id of ['SHP004167','SHP000302']) {
   const r=rows.find(x=>x.id===id);
   console.log(id,r.account,r.invoiceRef,{
